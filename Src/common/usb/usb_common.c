@@ -297,17 +297,18 @@ void usbSendData(uint8_t epNr,const uint8_t * data,uint16_t dlen,uint8_t blockin
         }
         if (((bmUsbStatus & (1 << USB_Configured_Pos)) || epNr == 0) != 0 && (bmTransferProgress & (1 << epNr)) == 0)
         {
+            bmTransferProgress |= (1 << epNr);
             if (sendDataSize > 64)
             {
-                prepareUSBTransfer(epNr,sendDataBfr,64,0);
                 sendDataSize -= 64;
+                prepareUSBTransfer(epNr,sendDataBfr,64,0);
             }
             else
             {
-                prepareUSBTransfer(epNr,sendDataBfr,dlen,0);
                 sendDataSize = 0;
+                prepareUSBTransfer(epNr,sendDataBfr,dlen,0);
             }
-            bmTransferProgress |= (1 << epNr);
+            
             if (bytesSent < dlen)
             {
                 while((bmTransferProgress & (1 << epNr)) != 0);
@@ -329,13 +330,14 @@ uint8_t UsbTransferDone(uint8_t epNr)
     chunksSent += 1;
     if (sendDataSize > 64)
     {
-        prepareUSBTransfer(epNr,sendDataBfr+(chunksSent << 6),64,0);   
         sendDataSize -=64;
+        prepareUSBTransfer(epNr,sendDataBfr+(chunksSent << 6),64,0);   
     }
     else if (sendDataSize > 0)
     {
-        prepareUSBTransfer(epNr,sendDataBfr+(chunksSent << 6),sendDataSize,0);
+        uint16_t dlen_to_prepare = sendDataSize;
         sendDataSize = 0;
+        prepareUSBTransfer(epNr,sendDataBfr+(chunksSent << 6),dlen_to_prepare,0);
     }
     else
     {

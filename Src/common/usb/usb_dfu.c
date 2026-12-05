@@ -106,7 +106,12 @@ const uint8_t usbConfigurationDescriptorDfu[] = {
 
 const uint16_t usbConfigurationDescriptorDfuSize = sizeof(usbConfigurationDescriptorDfu);
 
-volatile UsbDfuStatusType usbDfuStatus;
+volatile UsbDfuStatusType usbDfuStatus={
+    .bStatus = USB_DFU_STATUS_OK,
+    .bwPollTimeout = 10,
+    .bState = USB_DFU_APP_IDLE,
+    .iString = 0
+};
 
 UsbStringDescriptorType stringDescriptorsDfu[] = {
     {.bDescriptorType = SETUP_PACKET_DESCR_TYPE_STRING, .bLength = ((12-1)*2)+2, .bString = "StoneRose35"},
@@ -129,6 +134,7 @@ uint8_t setUsbConfigurationDfu(uint16_t confNr)
 __RAMFUNC
 void usbDfuResetHandler(void)
 {
+
     if (usbDfuState == USB_DFU_MANIFEST_WAIT_RESET)
     {
         NVIC_SystemReset();
@@ -150,7 +156,7 @@ uint8_t usbDfuHandleClassSetupRequest(const UsbSetupPacketType* packet)
         setResetHandler(&usbDfuResetHandler);
         task |= (1 << TASK_PREPARE_FOR_DFU);
         usbDfuState = USB_DFU_APP_DETACH;
-        setUsbDfuStatus(&usbDfuStatus,USB_DFU_STATUS_OK,0xFF,100); 
+        setUsbDfuStatus(&usbDfuStatus,USB_DFU_STATUS_OK,USB_DFU_APP_DETACH,100); 
         currentFirmwareBlockNr = 0;
         break;
     case SETUP_REQUEST_DFU_UPLOAD:
@@ -186,7 +192,7 @@ uint8_t usbDfuHandleClassSetupRequest(const UsbSetupPacketType* packet)
         
         break;
     case SETUP_REQUEST_DFU_GETSTATUS:
-        setUsbDfuStatus(&usbDfuStatus,USB_DFU_STATUS_OK,0xff,10);
+        //setUsbDfuStatus(&usbDfuStatus,USB_DFU_STATUS_OK,0xff,10);
         prepareUSBTransfer(0,(uint8_t*)(&usbDfuStatus),sizeof(usbDfuStatus),0);
         break; 
     case SETUP_REQUEST_DFU_GETSTATE:
@@ -216,8 +222,8 @@ void prepareSystemForDFU()
         // audio engine
         #ifdef EXTERNAL_CODEC
         #ifdef PCM3060_CODEC_EXTERNAL
-        NVIC_ClearPendingIRQ(DMA1_Stream0_IRQn);
         NVIC_DisableIRQ(DMA1_Stream0_IRQn);
+        NVIC_ClearPendingIRQ(DMA1_Stream0_IRQn);
         #endif
         #else
         NVIC_ClearPendingIRQ(DMA1_Stream0_IRQn);
@@ -225,14 +231,14 @@ void prepareSystemForDFU()
         #endif
         
         //display update
-        NVIC_ClearPendingIRQ(DMA1_Stream3_IRQn);
         NVIC_DisableIRQ(DMA1_Stream3_IRQn);
+        NVIC_ClearPendingIRQ(DMA1_Stream3_IRQn);
 
         // i2c
-        NVIC_ClearPendingIRQ(I2C1_EV_IRQn);
-        NVIC_ClearPendingIRQ(I2C1_ER_IRQn);
         NVIC_DisableIRQ(I2C1_EV_IRQn);
+        NVIC_ClearPendingIRQ(I2C1_EV_IRQn);
         NVIC_DisableIRQ(I2C1_ER_IRQn);
+        NVIC_ClearPendingIRQ(I2C1_ER_IRQn);
         task &= ~((1 << TASK_UPDATE_AUDIO_UI) | (1 << TASK_DISPLAY_NEXT_LINE) | (1 << TASK_I2C_DATA_RECEIVED));
         programChangeState = 0;
 

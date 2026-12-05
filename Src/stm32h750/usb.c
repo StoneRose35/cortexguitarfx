@@ -43,6 +43,8 @@ volatile uint8_t configuredAddress=0;
 volatile uint8_t triggerAddressChange=0;
 volatile UsbSetupPacketType setupPacket;
 
+#define USB_AUDIO_FRAME_NUMBER_MASK 0x3FFF
+
 void OTG_FS_EP1_OUT_IRQHandler(void)
 {
 
@@ -214,7 +216,7 @@ void OTG_FS_IRQHandler(void)
         #ifdef USB_DBG
             //sendStringBlocking("USB SOF\r\n");
         #endif
-        //USBAudioStartOfFrame();
+        USBAudioStartOfFrame();
         USB2_OTG_FS->GINTSTS |= (1 << USB_OTG_GINTSTS_SOF_Pos);
     }
 
@@ -335,7 +337,7 @@ void OTG_FS_IRQHandler(void)
                     #ifdef USB_DBG
                     sendStringBlocking("USB Xfer Dne\r\n");
                     #endif
-                    //USB2_OTG_FS_DEVICE->DIEPEMPMSK &= ~(1 << epNr);
+                    USB2_OTG_FS_DEVICE->DIEPEMPMSK &= ~(1 << epNr);
                     
                     if (epNr==0)
                     {
@@ -369,7 +371,7 @@ void OTG_FS_IRQHandler(void)
                     inEndpoint->DIEPINT = (1 << USB_OTG_DIEPINT_TXFE_Pos);
                 }
                 
-                if ((inEndpoint->DIEPINT & (1 << USB_OTG_DIEPINT_EPDISD_Pos))!=0 && (USB2_OTG_FS_DEVICE->DIEPEMPMSK & (1 << epNr))!=0)
+                if ((inEndpoint->DIEPINT & (1 << USB_OTG_DIEPINT_EPDISD_Pos))!=0)
                 {
                     if (epNr == USB_AUDIO_CAPTURE_IN_EP)
                     {
@@ -391,8 +393,8 @@ void OTG_FS_IRQHandler(void)
     }
 }
 
-//__RAMFUNC
-inline void fillInFifo(uint8_t epNr)
+__RAMFUNC
+void fillInFifo(uint8_t epNr)
 {
     USB_OTG_INEndpointTypeDef * inEndpoint;
     uint16_t upperLimit=0;
@@ -618,6 +620,7 @@ void prepareUSBTransfer(uint8_t epNr,const uint8_t*data,uint16_t dlen,uint8_t pr
     inEndpoint->DIEPTSIZ = (npackets << USB_OTG_DIEPTSIZ_PKTCNT_Pos) | dlen ;
     if (preparationStatus & PS_ISOC_TRANSFER)
     {
+        inEndpoint->DIEPTSIZ &= ~(USB_OTG_DIEPTSIZ_MULCNT);
         inEndpoint->DIEPTSIZ |= (1 << USB_OTG_DIEPTSIZ_MULCNT_Pos);
     }
 
@@ -628,9 +631,20 @@ void prepareUSBTransfer(uint8_t epNr,const uint8_t*data,uint16_t dlen,uint8_t pr
     epCtrl &= ~(1 << USB_OTG_DIEPCTL_STALL_Pos);
     epCtrl |= (1 << USB_OTG_DIEPCTL_EPENA_Pos) | (1 << USB_OTG_DIEPCTL_CNAK_Pos);
     inEndpoint->DIEPCTL = epCtrl;
-    if(dlen==0)
+    USB2_OTG_FS_DEVICE->DIEPEMPMSK &= ~(1UL << epNr);
+    if(dlen==0 || (preparationStatus & PS_ISOC_TRANSFER))
     {
-        USB2_OTG_FS_DEVICE->DIEPEMPMSK &= ~(1UL << epNr);
+        if (preparationStatus & PS_ISOC_TRANSFER)
+        {
+            if ((((uint16_t)((USB2_OTG_FS_DEVICE->DSTS >> USB_OTG_DSTS_FNSOF_Pos) & USB_AUDIO_FRAME_NUMBER_MASK)) &1)==0)
+            {
+                inEndpoint->DIEPCTL |= USB_OTG_DIEPCTL_SODDFRM;
+            }
+            else
+            {
+                inEndpoint->DIEPCTL |= USB_OTG_DIEPCTL_SD0PID_SEVNFRM;
+            }
+        }
     }
     else
     {
@@ -638,6 +652,7 @@ void prepareUSBTransfer(uint8_t epNr,const uint8_t*data,uint16_t dlen,uint8_t pr
     }
     if (preparationStatus & PS_FORCE_FIFO_FILL)
     {
+        USB2_OTG_FS_DEVICE->DIEPEMPMSK &= ~(1UL << epNr);
         fillInFifo(epNr);
     }
 }

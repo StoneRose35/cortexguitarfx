@@ -511,9 +511,9 @@ static void sendCapturePacket(void)
         }
     }
 
-    setIsochronousFrame(USB_AUDIO_CAPTURE_IN_EP, EP_DIRECTION_IN);
+    //setIsochronousFrame(USB_AUDIO_CAPTURE_IN_EP, EP_DIRECTION_IN);
     captureInFlight = 1;
-    prepareUSBTransfer(USB_AUDIO_CAPTURE_IN_EP, capturePacket, byteCount,3);
+    prepareUSBTransfer(USB_AUDIO_CAPTURE_IN_EP, capturePacket, byteCount,PS_ISOC_TRANSFER | PS_FORCE_FIFO_FILL);
 }
 
 __RAMFUNC
@@ -560,6 +560,10 @@ static uint8_t usbAudioCaptureTransferDone(uint8_t epNr)
 {
     (void)epNr;
     captureInFlight = 0;
+    if (captureActive)
+    {
+        sendCapturePacket();
+    }
     return 0;
 }
 
@@ -757,6 +761,8 @@ static uint8_t usbAudioCompositeSetInterfaceCapture(uint16_t alternateSetting)
         if (captureActive)
         {
             primeCaptureRing();
+            USB2_OTG_FS->GINTMSK |= (1U << USB_OTG_GINTMSK_SOFM_Pos);
+            prepareUSBTransfer(USB_AUDIO_CAPTURE_IN_EP, 0, 0,PS_ISOC_TRANSFER);
         }
         else
         {
@@ -764,6 +770,7 @@ static uint8_t usbAudioCompositeSetInterfaceCapture(uint16_t alternateSetting)
             USB_OTG_INEndpointTypeDef *inEndpoint =
                 (USB_OTG_INEndpointTypeDef *)(USB2_OTG_FS_PERIPH_BASE + USB_OTG_IN_ENDPOINT_BASE + 0x20U * USB_AUDIO_CAPTURE_IN_EP);
             inEndpoint->DIEPCTL &= ~(1U << USB_OTG_DIEPCTL_EPENA_Pos);
+            USB2_OTG_FS->GINTMSK &= ~(1U << USB_OTG_GINTMSK_SOFM_Pos);
         }
         prepareUSBTransfer(0, 0, 0,0);
         return 0;
@@ -801,6 +808,7 @@ static uint8_t usbAudioCompositeSetInterfacePlayback(uint16_t alternateSetting)
 void USBAudioInit(void)
 {
     setUsbConfigurationDescriptor(usbAudioConfigurationDescriptor, sizeof(usbAudioConfigurationDescriptor));
+    
     addConfigurationHandler(&usbAudioSetConfiguration);
     setClassSpecificSetupHandler(&usbAudioCompositeClassSetup,USB_AUDIO_CONTROL_INTERFACE);
     setSetInterfaceHandler(&usbAudioCompositeSetInterfacePlayback,USB_AUDIO_PLAYBACK_INTERFACE);
@@ -814,11 +822,13 @@ void USBAudioInit(void)
     playbackActive = 0;
     captureActive = 0;
     configured = 0;
+    
 }
 
-__ITCM_CODE_FLASH
+__RAMFUNC
 void USBAudioStartOfFrame(void)
 {
+    
     #ifdef USB_AUDIO_HARDWARE_DEBUGGING
     setPin(USB_AUDIO_DEBUG_PIN_A,1);
     #endif
@@ -827,6 +837,7 @@ void USBAudioStartOfFrame(void)
         return;
     }
     /*
+    
     if (playbackActive)
     {
         USB_OTG_INEndpointTypeDef *feedbackEndpoint =
@@ -835,9 +846,11 @@ void USBAudioStartOfFrame(void)
         {
             feedbackInFlight = 0;
         }
-        armPlaybackOut();
-        //sendFeedbackPacket();
+        //armPlaybackOut();
+        sendFeedbackPacket();
     }
+    */
+    /*
     if (captureActive)
     {
         USB_OTG_INEndpointTypeDef *captureEndpoint =
@@ -848,7 +861,9 @@ void USBAudioStartOfFrame(void)
         }
         sendCapturePacket();
     }
-    */
+        */
+      
+    
 }
 
 __RAMFUNC
@@ -864,9 +879,9 @@ void UsbAudioEndOfPeriodicFrame()
 __RAMFUNC
 void UsbAudioIncompleteInTransfer(void)
 {
-    USB_OTG_INEndpointTypeDef *captureEndpoint =
-            (USB_OTG_INEndpointTypeDef *)(USB2_OTG_FS_PERIPH_BASE + USB_OTG_IN_ENDPOINT_BASE + 0x20U * USB_AUDIO_CAPTURE_IN_EP);
-    captureEndpoint->DIEPCTL |= (1 << USB_OTG_DIEPCTL_EPDIS_Pos) | (1 << USB_OTG_DIEPCTL_SNAK_Pos);
+//    USB_OTG_INEndpointTypeDef *captureEndpoint =
+//            (USB_OTG_INEndpointTypeDef *)(USB2_OTG_FS_PERIPH_BASE + USB_OTG_IN_ENDPOINT_BASE + 0x20U * USB_AUDIO_CAPTURE_IN_EP);
+//    captureEndpoint->DIEPCTL |= (1 << USB_OTG_DIEPCTL_EPDIS_Pos) | (1 << USB_OTG_DIEPCTL_SNAK_Pos);
 }
 
 __RAMFUNC
@@ -886,8 +901,8 @@ uint8_t USBAudioMixSample(int32_t processedSample, int32_t *left, int32_t *right
         uint16_t nextWrite = (uint16_t)((captureWrite + 1U) & USB_AUDIO_RING_MASK);
         if (nextWrite != captureRead)
         {
-            captureRing[captureWrite][0] = processedSample;
-            captureRing[captureWrite][1] = processedSample;
+            captureRing[captureWrite][0] = (processedSample >> 8);
+            captureRing[captureWrite][1] = (processedSample >> 8);
             captureWrite = nextWrite;
         }
     }
