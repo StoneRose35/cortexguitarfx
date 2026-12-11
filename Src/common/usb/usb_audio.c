@@ -510,8 +510,6 @@ static void sendCapturePacket(void)
             captureRead = (uint16_t)((captureRead + 1U) & USB_AUDIO_RING_MASK);
         }
     }
-
-    //setIsochronousFrame(USB_AUDIO_CAPTURE_IN_EP, EP_DIRECTION_IN);
     captureInFlight = 1;
     prepareUSBTransfer(USB_AUDIO_CAPTURE_IN_EP, capturePacket, byteCount,PS_ISOC_TRANSFER | PS_FORCE_FIFO_FILL);
 }
@@ -550,7 +548,6 @@ static void sendFeedbackPacket(void)
     feedbackPacket[2] = (uint8_t)(feedback >> 16);
     feedbackPacket[3] = 0;
 
-    setIsochronousFrame(USB_AUDIO_FEEDBACK_IN_EP, EP_DIRECTION_IN);
     feedbackInFlight = 1;
     prepareUSBTransfer(USB_AUDIO_FEEDBACK_IN_EP, feedbackPacket, 3,2);
 }
@@ -563,6 +560,10 @@ static uint8_t usbAudioCaptureTransferDone(uint8_t epNr)
     if (captureActive)
     {
         sendCapturePacket();
+    }
+    else
+    {
+        prepareUSBTransfer(USB_AUDIO_CAPTURE_IN_EP, 0, 0,PS_ISOC_TRANSFER);
     }
     return 0;
 }
