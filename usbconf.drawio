@@ -1,0 +1,122 @@
+<mxfile host="65bd71144e">
+    <diagram id="xMEb7VDoQbFflPg-B5jT" name="Page-1">
+        <mxGraphModel dx="1008" dy="462" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="390" width="510" x="70" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&#xa;&#xa;    &lt;canvas id=&quot;canvas&quot; width=&quot;36&quot; height=&quot;127&quot;&gt;&lt;/canvas&gt;&#xa;    &#xa;&#xa;&#xa;" vertex="1">
+                    <mxGeometry height="305" width="490" x="80" y="112.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Configuration 1" vertex="1">
+                    <mxGeometry height="20" width="120" x="80" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="80" width="120" x="90" y="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DFU Interface" vertex="1">
+                    <mxGeometry height="30" width="120" x="90" y="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Endpoint 0&amp;nbsp;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;IN/OUT Control Transfer&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="40" width="110" x="95" y="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="80" width="220" x="230" y="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Vendor-specific interface" vertex="1">
+                    <mxGeometry height="30" width="170" x="230" y="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Endpoint 1 IN Bulk Transfer" vertex="1">
+                    <mxGeometry height="40" width="95" x="240" y="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Endpoint 1 OUT Bulk Transfer" vertex="1">
+                    <mxGeometry height="40" width="95" x="345" y="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Device: PiPicoFX by Stonerose35" vertex="1">
+                    <mxGeometry height="30" width="210" x="70" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Device Class: Miscellaneous&lt;div&gt;USB Version: 2.1&lt;/div&gt;&lt;div&gt;One Configuration&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="210" x="80" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="" vertex="1">
+                    <mxGeometry height="130" width="170" x="90" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-16" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Audio Playback IF / Stream OUT" vertex="1">
+                    <mxGeometry height="30" width="120" x="85" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Endpoint 3&amp;nbsp;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;OUT&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;Adaptive Iso Transfer&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="155" x="95" y="262" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Endpoint 5 IN&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;Iso Transfer&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="155" x="95" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="" vertex="1">
+                    <mxGeometry height="170" width="155" x="275" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-21" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Audio Control IF" vertex="1">
+                    <mxGeometry height="30" width="120" x="287.5" y="225" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-30" edge="1" parent="1" source="4F_PpdDuhisu-eEYKXyR-22" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="4F_PpdDuhisu-eEYKXyR-28">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="305" y="300"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Mic/Hi-Z" vertex="1">
+                    <mxGeometry height="20" width="50" x="280" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Stream IN" vertex="1">
+                    <mxGeometry height="20" width="60" x="357.5" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="XLR/&lt;div&gt;Phones&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="50" x="280" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-34" edge="1" parent="1" source="4F_PpdDuhisu-eEYKXyR-26" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="4F_PpdDuhisu-eEYKXyR-29">
+                    <mxGeometry relative="1" x="-0.0801" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="387.5" y="333"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Stream OUT" vertex="1">
+                    <mxGeometry height="20" width="75" x="350" y="350" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-31" edge="1" parent="1" source="4F_PpdDuhisu-eEYKXyR-28" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="4F_PpdDuhisu-eEYKXyR-29">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-33" edge="1" parent="1" source="4F_PpdDuhisu-eEYKXyR-28" style="edgeStyle=none;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="4F_PpdDuhisu-eEYKXyR-23">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="340" y="275"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="FX Proc" vertex="1">
+                    <mxGeometry height="20" width="60" x="322.5" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-35" edge="1" parent="1" source="4F_PpdDuhisu-eEYKXyR-29" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="4F_PpdDuhisu-eEYKXyR-24">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="340" y="355"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-29" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;fillColor=#f8cecc;strokeColor=#b85450;" value="+" vertex="1">
+                    <mxGeometry height="20" width="20" x="342.5" y="323" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="" vertex="1">
+                    <mxGeometry height="130" width="120" x="440" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-37" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Audio Capture IF / Stream IN" vertex="1">
+                    <mxGeometry height="30" width="120" x="435" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="4F_PpdDuhisu-eEYKXyR-38" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Endpoint 4 IN&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;Async Iso Transfer&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="110" x="445" y="262" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

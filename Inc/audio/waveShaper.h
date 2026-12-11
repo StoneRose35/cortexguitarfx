@@ -35,7 +35,7 @@ extern const WaveShaperDataTypeRO waveShaperSoftOverdrive;
 extern const WaveShaperDataTypeRO waveShaperDistortion;
 extern const WaveShaperDataTypeRO waveShaperCurvedOverdrive;
 extern const WaveShaperDataTypeRO waveShaperAsymm; 
-extern const MultiWaveShaperDataTypeRO multiWaveshaper1;
+//extern const MultiWaveShaperDataTypeRO multiWaveshaper1;
 
 
 

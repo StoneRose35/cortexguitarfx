@@ -7,14 +7,17 @@
 
 void initDelay(DelayDataType*data,float * memoryPointer,uint32_t bufferLength)
 {
-    data->delayLine = memoryPointer;
-    data->delayBufferLength = bufferLength;
-    data->gainIn = 1.0f;
-    for (uint32_t c=0;c<bufferLength;c++)
+    if (memoryPointer != 0)
     {
-        data->delayLine[c]=0.0f;
+        data->delayLine = memoryPointer;
+        data->delayBufferLength = bufferLength;
+        data->gainIn = 1.0f;
+        for (uint32_t c=0;c<bufferLength;c++)
+        {
+            data->delayLine[c]=0.0f;
+        }
+        data->delayLinePtr=0;
     }
-    data->delayLinePtr=0;
 }
 
 
@@ -23,7 +26,10 @@ float delayLineProcessSample(float sampleIn,DelayDataType*data)
     uint32_t delayIdx;
     float sampleOut;
     float sampleFedBack;
-
+    if (data->delayLine == 0)
+    {
+        return sampleIn;
+    }
 
     delayIdx = (data->delayLinePtr - data->delayInSamples) & (data->delayBufferLength -1);
 
@@ -55,6 +61,12 @@ float delayLineWetProcessSample(float sampleIn,DelayDataType*data)
     uint32_t delayIdx;
     float sampleOut;
     float sampleFedBack;
+
+        if (data->delayLine == 0)
+    {
+        return sampleIn;
+    }
+    
     delayIdx = (data->delayLinePtr - data->delayInSamples) & (data->delayBufferLength -1);
 
     sampleOut = *(data->delayLine +delayIdx);

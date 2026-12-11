@@ -837,7 +837,7 @@ void USBAudioStartOfFrame(void)
     {
         return;
     }
-    /*
+    
     
     if (playbackActive)
     {
@@ -847,24 +847,8 @@ void USBAudioStartOfFrame(void)
         {
             feedbackInFlight = 0;
         }
-        //armPlaybackOut();
         sendFeedbackPacket();
-    }
-    */
-    /*
-    if (captureActive)
-    {
-        USB_OTG_INEndpointTypeDef *captureEndpoint =
-            (USB_OTG_INEndpointTypeDef *)(USB2_OTG_FS_PERIPH_BASE + USB_OTG_IN_ENDPOINT_BASE + 0x20U * USB_AUDIO_CAPTURE_IN_EP);
-        if ((captureEndpoint->DIEPCTL & (1U << USB_OTG_DIEPCTL_EPENA_Pos)) == 0U)
-        {
-            captureInFlight = 0;
-        }
-        sendCapturePacket();
-    }
-        */
-      
-    
+    }    
 }
 
 __RAMFUNC
@@ -880,9 +864,7 @@ void UsbAudioEndOfPeriodicFrame()
 __RAMFUNC
 void UsbAudioIncompleteInTransfer(void)
 {
-//    USB_OTG_INEndpointTypeDef *captureEndpoint =
-//            (USB_OTG_INEndpointTypeDef *)(USB2_OTG_FS_PERIPH_BASE + USB_OTG_IN_ENDPOINT_BASE + 0x20U * USB_AUDIO_CAPTURE_IN_EP);
-//    captureEndpoint->DIEPCTL |= (1 << USB_OTG_DIEPCTL_EPDIS_Pos) | (1 << USB_OTG_DIEPCTL_SNAK_Pos);
+
 }
 
 __RAMFUNC

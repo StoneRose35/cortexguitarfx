@@ -27,9 +27,7 @@ __ITCM_CODE
 
     out = this->highpass_out;
 
-    // twice to overcome gain limitations due to interpolation
-    out = multiWaveShaperProcessSample(out,&this->waveshaper1);
-    out = multiWaveShaperProcessSample(out,&this->waveshaper1);
+
 
 
     out = out/2.0f;
@@ -145,7 +143,7 @@ switch (this->cabSimType)
         initfirFilter(&this->frontmanFir);
         initfirFilter(&this->hiwattFir);
         initfirFilter(&this->voxAC15Fir);
-        initMultiWaveShaper(&this->waveshaper1,&multiWaveshaper1);
+        //initMultiWaveShaper(&this->waveshaper1,&multiWaveshaper1);
     }
     this->addParameter(new Param1(this));
     this->addParameter(new Param2(this));

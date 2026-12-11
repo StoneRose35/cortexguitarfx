@@ -155,6 +155,7 @@ _siqspicode = LOADADDR(.qspi_code);
     PROVIDE(__itcm_code_start = _sitcm_code);
     *(.qspi_itcm_code)
     *(.qspi_itcm_code*)
+    *nam_a2lite.o(.text.nam_a2lite_process .text.nam_la0*)
     *libm*.o(.text*)
     .  = ALIGN(4);
     _eitcm_code = .;
@@ -256,6 +257,15 @@ _siqspicode = LOADADDR(.qspi_code);
   /* used by the startup to initialize data */
   _sidata = LOADADDR(.data);
 
+  .data_d2 :
+  {
+    _sdata_d2 = .;
+    . = ALIGN(4);
+
+    . = ALIGN(4);
+    _edata_d2 = .;
+  } >RAM_D2 AT> FLASH
+
   /* Initialized data sections goes into RAM, load LMA copy after code */
   .data :
   {
@@ -265,10 +275,11 @@ _siqspicode = LOADADDR(.qspi_code);
     *(.data*)          /* .data* sections */
     *(.RamFunc)        /* .RamFunc sections */
     *(.RamFunc*)       /* .RamFunc* sections */
-
     . = ALIGN(4);
     _edata = .;        /* define a global symbol at data end */
   } >RAM_D1 AT> FLASH
+
+
 
   /* Uninitialized data section */
   . = ALIGN(4);

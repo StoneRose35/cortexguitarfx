@@ -2,7 +2,7 @@
 #define _DELAY_MEMORY_HANDLER_H_
 #include "stdint.h"
 #define DELAY_LINE_SDRAM_LENGTH (1<<23)
-#define DELAY_LINE_RAM_LENGTH (120000)
+#define DELAY_LINE_RAM_LENGTH (100000)
 
 
 #ifdef HARDWARE

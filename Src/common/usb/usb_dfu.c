@@ -13,6 +13,7 @@
 #include "gen/versionDef.h"
 #include "usb/usb_vendor_specific_dfu_capable.h"
 #include "usb/usb_audio.h"
+#include "sai.h"
 
 
 extern volatile uint32_t task;
@@ -108,7 +109,7 @@ const uint16_t usbConfigurationDescriptorDfuSize = sizeof(usbConfigurationDescri
 
 volatile UsbDfuStatusType usbDfuStatus={
     .bStatus = USB_DFU_STATUS_OK,
-    .bwPollTimeout = 10,
+    .bwPollTimeout = {10,0,0},
     .bState = USB_DFU_APP_IDLE,
     .iString = 0
 };
@@ -241,6 +242,7 @@ void prepareSystemForDFU()
         NVIC_ClearPendingIRQ(I2C1_ER_IRQn);
         task &= ~((1 << TASK_UPDATE_AUDIO_UI) | (1 << TASK_DISPLAY_NEXT_LINE) | (1 << TASK_I2C_DATA_RECEIVED));
         programChangeState = 0;
+        disableAudioEngine();
 
         // unload / disable the audio an class-specific usb driver
         usbAudioReset();

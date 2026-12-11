@@ -22,6 +22,7 @@
 #include "pipicofx/019_XAmp.hpp"
 #include "pipicofx/020_Phaser.hpp"
 #include "pipicofx/021_PitchShifterExp.hpp"
+#include "pipicofx/022_NamA2Lite.hpp"
 #include <new>
 namespace PiPicoFX {
     __QSPI_CODE
@@ -92,6 +93,9 @@ namespace PiPicoFX {
                 break;
             case 20:
                 res = new(std::nothrow) PiPicoFX::PitchShifterExp::PitchShifterExp();
+                break;
+            case 21:
+                res = new(std::nothrow) PiPicoFX::NamA2Lite::NamA2Lite();
                 break;
             default:
                 break;
@@ -168,6 +172,9 @@ namespace PiPicoFX {
                 break;
             case 20:
                 res = new(std::nothrow) PiPicoFX::PitchShifterExp::PitchShifterExp(1);
+                break;
+            case 21:
+                res = new(std::nothrow) PiPicoFX::NamA2Lite::NamA2Lite(1);
                 break;
             default:
                 break;

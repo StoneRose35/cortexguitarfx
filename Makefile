@@ -19,9 +19,9 @@ CPP=arm-none-eabi-g++
 OBJCPY=arm-none-eabi-objcopy
 ELF2UF2=./tools/elf2uf2
 OPT=-O2
-DEFINES=-DHARDWARE -DSTM32H750xx -DI2S_INPUT -DFLOAT_AUDIO 
-CARGS=-fno-builtin -g $(DEFINES) -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -ffunction-sections -fdata-sections -std=gnu11 -Wall -Wpedantic -Wextra -I./Inc -I./Inc/gen
-CPPARGS=-fno-builtin -g $(DEFINES) -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -ffunction-sections -fdata-sections -std=c++20 -Wall -Wpedantic -Wextra  -Wno-error=narrowing -I./Inc -I./Inc/gen
+DEFINES=-DHARDWARE -DSTM32H750xx -DI2S_INPUT -DFLOAT_AUDIO -DNAM_A2LITE_MAX_BUFFER_SIZE=16
+CARGS=-fno-builtin -g $(DEFINES) -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -ffast-math -ffunction-sections -fdata-sections -std=gnu11 -Wall -Wpedantic -Wextra -I./Inc -I./Inc/gen -I./third_party/nam_a2lite
+CPPARGS=-fno-builtin -g $(DEFINES) -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -ffunction-sections -fdata-sections -std=c++20 -Wall -Wpedantic -Wextra  -Wno-error=narrowing -I./Inc -I./Inc/gen -I./third_party/nam_a2lite
 LARGS=-g -Xlinker -print-memory-usage -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -T./STM32H750IBKX_FLASH.ld -Xlinker -Map="./out/$(PROJECT).map" -Xlinker --gc-sections -static --specs="nano.specs" -Wl,--start-group -lstdc++ -lm -Wl,--end-group
 #LARGS_QSPI=-g -nostdlib -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard -T./STM32H750IBKX_FLASH.ld -Xlinker -Map="./out/$(PROJECT)_qspi.map" -Xlinker --gc-sections -static --specs="nano.specs" -Wl,--start-group -lc -lm -Wl,--end-group
 #LARGS_BS2=-nostdlib -T ./bs2_default.ld -Xlinker -Map="./out/bs2_default.map"
@@ -53,7 +53,7 @@ ASSET_IMAGES := $(patsubst Assets/%.png,Inc/images/%.h,$(wildcard Assets/*.png))
 all_stm32h750: $(STM32H750_OBJS) $(STM32H750_OBJS_CPP)
 all_common: $(COMMON_OBJS)
 all_common_cpp: $(COMMON_OBJS_CPP)
-all_audio: $(AUDIO_OBJS) $(AUDIO_FX_OBJS) $(AUDIO_FX_UI_OBJS_CPP)
+all_audio: $(AUDIO_OBJS) $(AUDIO_FX_OBJS) $(AUDIO_FX_UI_OBJS_CPP) out/nam_a2lite.o out/namb_reader.o out/nam_capture.o
 all_audio_cpp: $(AUDIO_FX_OBJS_CPP)
 all_graphics: $(GRAPHICS_OBJS)
 all_services: $(SERVICES_OBJS)
@@ -82,6 +82,15 @@ out/stm32h750_startup.o: Startup/startup_stm32h750ibkx.S out
 
 out/helpers.o: Src/stm32h750/helpers.s out	
 	$(CC) $(CARGS) -c  $< -o ./out/helpers.o
+
+out/nam_a2lite.o: third_party/nam_a2lite/nam_a2lite.c third_party/nam_a2lite/nam_a2lite.h out
+	$(CC) $(CARGS) $(OPT)  -c $< -o $@
+
+out/namb_reader.o: third_party/nam_a2lite/namb_reader.c third_party/nam_a2lite/namb_reader.h out
+	$(CC) $(CARGS) $(OPT) -c $< -o $@
+
+out/nam_capture.o: Src/pipicofx/nam_capture.S third_party/nam_a2lite/a2lite.namb out
+	$(CC) $(CARGS) -c $< -o $@
 
 # common libs
 out/%.o: Src/common/%.c  Inc/gen/version.h out
@@ -231,6 +240,15 @@ testout/$(PROJECT): $(TEST_COMMON_OBJS) $(TEST_MOCK_OBJS) $(TEST_MAIN_OBJS)
 	gcc  -o ./testout/$(PROJECT) ./testout/*.o
 
 tests: clean_tests testout/$(PROJECT)
+
+test-nam:
+	mkdir -p testout
+	gcc -O2 -DNAM_A2LITE_MAX_BUFFER_SIZE=16 -Ithird_party/nam_a2lite -c third_party/nam_a2lite/nam_a2lite.c -o testout/nam_a2lite.o
+	gcc -O2 -Ithird_party/nam_a2lite -c third_party/nam_a2lite/namb_reader.c -o testout/namb_reader.o
+	gcc -O2 -IInc -c Src/common/stringFunctions.c -o testout/nam_stringFunctions.o
+	gcc -c Src/pipicofx/nam_capture.S -o testout/nam_capture.o
+	g++ -std=c++20 -O2 -DNAM_A2LITE_MAX_BUFFER_SIZE=16 -IInc -Ithird_party/nam_a2lite Tests/nam_integration.cpp Src/pipicofx/022_NamA2Lite.cpp Src/pipicofx/FxProgram.cpp Src/pipicofx/FxProgramParameter.cpp Src/pipicofx/AudioProcessor.cpp Src/pipicofx/MultiAudioProcessor.cpp testout/nam_a2lite.o testout/namb_reader.o testout/nam_stringFunctions.o testout/nam_capture.o -lm -o testout/nam_integration
+	./testout/nam_integration
 
 testout/%.o: Src/common/%.c 
 	$(CC_TEST) -o $@ -c $^

@@ -1,4 +1,5 @@
 #include "pipicofx/MultiAudioProcessor.hpp"
+#include "globalConfig.h"
 
 using namespace PiPicoFX;
 
@@ -177,3 +178,4 @@ float MultiAudioProcessor::processSample(float s)
     }
     return sampleOut;
 }
+
