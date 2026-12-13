@@ -21,7 +21,7 @@ float unicornGlitter(float sampleIn,void*data)
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float ShimmerVerb::ShimmerVerb::processSample(float sampleIn)
+float ShimmerVerb::ShimmerVerb::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

@@ -72,37 +72,27 @@ NamA2Lite::~NamA2Lite()
 bool NamA2Lite::ready() const { return slot != 0xff; }
 
 __ITCM_CODE
-float NamA2Lite::processSample(float input)
+void NamA2Lite::processSample(const float* input, float* output)
 {
-    float output;
-    const float* inp[1];
-    *inp = &input;
-    float* out[]={&output};
-    //processBlock(&input, &output, 1);
-    nam_a2lite_process(&engine, inp, out, 1);
-    output = output*presetVolume.gain;
-    return output;
+    const float* inp[1] = {input};
+    float* out[1] = {output};
+    if (this->isOn())
+    {
+        nam_a2lite_process(&engine, inp, out, AUDIO_BUFFER_SIZE);
+        for (uint32_t c = 0; c < AUDIO_BUFFER_SIZE; c++)
+        {
+            output[c] = output[c]*presetVolume.gain;
+        }
+    }
+    else
+    {
+        for(uint8_t c=0;c<AUDIO_BUFFER_SIZE;c++)
+        {
+            output[c]=input[c];
+        }
+    }
 }
-/*
-void NamA2Lite::processBlock(const float* input, float* output, uint32_t count)
-{
-    if (!isOn())
-    {
-        for (uint32_t i = 0; i < count; ++i) output[i] = input[i];
-        return;
-    }
-    while (count)
-    {
-        uint32_t n = count > NAM_A2LITE_MAX_BUFFER_SIZE ? NAM_A2LITE_MAX_BUFFER_SIZE : count;
-        const float* in[] = {input};
-        float* out[] = {output};
-        nam_a2lite_process(&engines[slot], in, out, n);
-        for (uint32_t i = 0; i < n; ++i) output[i] *= volume;
-        input += n;
-        output += n;
-        count -= n;
-    }
-}*/
+
 
 void NamA2Lite::Param1::parameterCallback(uint16_t val)
 {
@@ -112,6 +102,7 @@ void NamA2Lite::Param1::parameterCallback(uint16_t val)
 
 void NamA2Lite::NamA2Lite::setup(uint8_t allocateMemory)
 {
+    this->addParameter(new Param1(this));
     if(allocateMemory)
     {
         loadCapture();

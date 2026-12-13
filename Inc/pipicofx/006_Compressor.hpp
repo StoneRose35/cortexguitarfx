@@ -21,7 +21,7 @@ namespace PiPicoFX {
                     (void)discarded;
                     this->setup(0);
                 };
-                float processSample(float);
+                float processOneSample(float);
                 uint8_t compressorType=0;
                 CompressorDataType compressor={
                     .gainFunction = {

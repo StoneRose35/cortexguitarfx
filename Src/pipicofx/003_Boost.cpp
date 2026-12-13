@@ -7,7 +7,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float Boost::Boost::processSample(float sampleIn)
+float Boost::Boost::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

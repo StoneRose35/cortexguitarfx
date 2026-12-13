@@ -149,7 +149,7 @@ uint32_t byteCnt=0;
         {
             sample[0]=0.0f;
         }
-        dataOut = currentProgram->processSample(((float)sample[0])/32768.0f);
+        dataOut = currentProgram->processOneSample(((float)sample[0])/32768.0f);
         dataOut = clip(dataOut,getAudioStatePtr());
         if (wavFileIn.wavFormat.wChannels==2)
         {

@@ -25,7 +25,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~FreeVerb();
-                float processSample(float);
+                float processOneSample(float);
                 DelayDataType delays[8]= {
                     {.delayLine=0,.delayLinePtr=0,.delayInSamples = 1695,.feedback=0.0f,.delayBufferLength=2048,.mix=0.0f,.gainIn=1.0f,.feedbackFunction=freeVerbLowpass,.feebackData=0,.frozen=0},
                     {.delayLine=0,.delayLinePtr=0,.delayInSamples = 1760,.feedback=0.0f,.delayBufferLength=2048,.mix=0.0f,.gainIn=1.0f,.feedbackFunction=freeVerbLowpass,.feebackData=0,.frozen=0},

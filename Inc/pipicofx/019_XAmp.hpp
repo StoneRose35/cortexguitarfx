@@ -25,7 +25,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~XAmp();
-                float processSample(float);
+                float processOneSample(float);
 
                 GainStageDataType gain={
                     .gain=0.5f,

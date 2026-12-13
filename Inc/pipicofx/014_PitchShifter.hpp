@@ -22,7 +22,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~PitchShifter();
-                float processSample(float);
+                float processOneSample(float);
                 GainStageDataType presetVolume={
                     .gain=1.0f,
                     .offset=0.0f

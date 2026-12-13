@@ -9,7 +9,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float PitchShifterExp::PitchShifterExp::processSample(float sampleIn)
+float PitchShifterExp::PitchShifterExp::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     float proc=0.0f;

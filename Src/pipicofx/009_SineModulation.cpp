@@ -9,7 +9,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float SineModulation::SineModulation::processSample(float sampleIn)
+float SineModulation::SineModulation::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

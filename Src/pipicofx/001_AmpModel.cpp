@@ -17,7 +17,7 @@ float analogDelayFeedbackFunction(float sampleIn,void*fbkFilterData)
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float AmpModel::AmpModel::processSample(float sampleIn)
+float AmpModel::AmpModel::processOneSample(float sampleIn)
 {
     float out;
     float newIn=0.0f;

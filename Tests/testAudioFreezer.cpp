@@ -47,7 +47,7 @@ int main(int argc,char** argv)
     for(uint16_t c=0;c<256;c++)
     {
         sampleIn = sinf(((float)c)*432.0/48000.0*2*3.14159f);
-        delay->processSample(sampleIn);
+        delay->processOneSample(sampleIn);
         if (c==12)
         {
             delay->toggleOn();

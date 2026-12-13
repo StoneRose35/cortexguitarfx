@@ -22,7 +22,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~SineModulation();
-                float processSample(float);
+                float processOneSample(float);
                 SineChorusType sineChorus= {
                     .delayBuffer=0,
                     .frequency = 500,

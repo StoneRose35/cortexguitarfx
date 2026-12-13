@@ -9,7 +9,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
- float Compressor::Compressor::processSample(float sampleIn)
+ float Compressor::Compressor::processOneSample(float sampleIn)
 {
 
     float newIn=0.0f;

@@ -17,7 +17,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float Phaser::Phaser::processSample(float sampleIn)
+float Phaser::Phaser::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     float proc;

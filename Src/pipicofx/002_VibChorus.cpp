@@ -8,7 +8,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float VibChorus::VibChorus::processSample(float sampleIn)
+float VibChorus::VibChorus::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

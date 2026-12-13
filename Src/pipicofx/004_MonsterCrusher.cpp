@@ -8,7 +8,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float MonsterCrusher::MonsterCrusher::processSample(float sampleIn)
+float MonsterCrusher::MonsterCrusher::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

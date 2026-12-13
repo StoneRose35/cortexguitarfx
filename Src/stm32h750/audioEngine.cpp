@@ -99,14 +99,17 @@ void processAudioBuffers(void)
     }
 
 
-    // to do: array copy because of NAM processor which needs to process 16 samples at once
+   
     if (programChangeState != 3) // processing
     {
-        outputSample = audioProcessor.processSample(inputSample); 
+        audioProcessor.processSample(inputFrames, outputFrames);
     }
     else
     {
-        outputSample = inputSample;
+        for (uint32_t c=0;c<AUDIO_BUFFER_SIZE;c++)
+        {
+            outputFrames[c] = inputFrames[c];
+        }
     }
 
     frameCnt = 0;

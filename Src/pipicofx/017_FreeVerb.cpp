@@ -21,7 +21,7 @@ float freeVerbLowpass(float sampleIn,void * filterData)
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float FreeVerb::FreeVerb::processSample(float sampleIn)
+float FreeVerb::FreeVerb::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())
@@ -30,7 +30,7 @@ float FreeVerb::FreeVerb::processSample(float sampleIn)
     }
     float sampleOut;
     float delaySum=0.0f;
-    FxProgram::processSample(sampleIn);
+    FxProgram::processOneSample(sampleIn);
     if (this->getFreezeState()==FXP_FREEZE_STATE_FREEZING || this->getFreezeState() == FXP_FREEZE_STATE_MELTING)
     {
         float frzVal = (((float)freezeCnt)/(float)(FXP_FREEZE_DURATION_IN_SAMPLES-1));

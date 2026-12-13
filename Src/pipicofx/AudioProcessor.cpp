@@ -1,8 +1,12 @@
 #include "pipicofx/AudioProcessor.hpp"
 #include "memoryRegions.h"
+#include "globalConfig.h"
 using namespace PiPicoFX;
 __QSPI_CODE
-float AudioProcessor::processSample(float sampleIn)
+void AudioProcessor::processSample(const float* input, float* output)
 {
-    return sampleIn*0.0f;
+    for (uint32_t c = 0; c < AUDIO_BUFFER_SIZE; c++)
+    {
+        output[c] = input[c]*0.0f;
+    }
 }

@@ -46,7 +46,7 @@ namespace PiPicoFX {
                     .sampleCnt = 0
 
                 };
-                float processSample(float);
+                float processOneSample(float);
                 GainStageDataType presetVolume={
                     .gain=1.0f,
                     .offset=0.0f

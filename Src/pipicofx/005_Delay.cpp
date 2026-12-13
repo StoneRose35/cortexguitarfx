@@ -9,7 +9,7 @@ extern "C" {
 }
 using namespace PiPicoFX;
 __ITCM_CODE
-float Delay::Delay::processSample(float sampleIn)
+float Delay::Delay::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (isOn())
@@ -20,7 +20,7 @@ float Delay::Delay::processSample(float sampleIn)
     //{
     this->delay.delayInSamples= this->delayInSamplesTargetValue + (((this->delay.delayInSamples - this->delayInSamplesTargetValue)*4095) >> 12) ; 
     //}    
-    FxProgram::processSample(sampleIn);
+    FxProgram::processOneSample(sampleIn);
     if (this->getFreezeState()==FXP_FREEZE_STATE_FREEZING || this->getFreezeState() == FXP_FREEZE_STATE_MELTING)
     {
         this->delay.feedback = (((float)freezeCnt)/(float)(FXP_FREEZE_DURATION_IN_SAMPLES-1)) + (1.0f - ((float)freezeCnt)/(float)(FXP_FREEZE_DURATION_IN_SAMPLES-1))*this->meltedFeedbackValue;

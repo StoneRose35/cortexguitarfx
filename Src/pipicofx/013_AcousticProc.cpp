@@ -9,7 +9,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float AcousticProc::AcousticProc::processSample(float sampleIn)
+float AcousticProc::AcousticProc::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

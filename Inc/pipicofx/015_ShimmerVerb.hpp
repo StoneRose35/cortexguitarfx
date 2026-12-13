@@ -33,7 +33,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~ShimmerVerb();
-                float processSample(float);
+                float processOneSample(float);
                 UnicornGlitterDataType unicornGlitterData = {
                     .pitchShifter={
                         .delayBufferPtr = 0,

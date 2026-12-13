@@ -25,7 +25,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~MultimodeFilter();
-                float processSample(float);
+                float processOneSample(float);
                 MultimodeFilterType mmfilter = {
                     .interm0 = 0.0f,
                     .interm1 = 0.0f,

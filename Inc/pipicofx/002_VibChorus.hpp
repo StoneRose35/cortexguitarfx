@@ -21,7 +21,7 @@ namespace PiPicoFX {
                     (void)discarded;
                     this->setup(0);
                 };
-                float processSample(float);
+                float processOneSample(float);
                 SimpleChorusType chorusData={   
                     .delayBuffer=0,     
                     .frequency = 500,

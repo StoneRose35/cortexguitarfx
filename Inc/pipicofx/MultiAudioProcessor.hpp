@@ -44,7 +44,7 @@ namespace PiPicoFX
             //void swapPrograms(uint8_t posA,uint8_t posB);
             uint8_t getProgramListLength();
             virtual ~MultiAudioProcessor();
-            float processSample(float s);
+            void processSample(const float* input, float* output) override;
             uint8_t getRouting();
             uint8_t setRouting(uint8_t r);
         private:

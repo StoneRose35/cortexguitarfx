@@ -8,7 +8,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float Tremolo::Tremolo::processSample(float sampleIn)
+float Tremolo::Tremolo::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

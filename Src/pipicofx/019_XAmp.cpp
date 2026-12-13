@@ -14,7 +14,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float XAmp::XAmp::processSample(float sampleIn)
+float XAmp::XAmp::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

@@ -31,7 +31,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~AmpModelHighGain();
-                float processSample(float);
+                float processOneSample(float);
 
                 float highpassCutoff;
                 uint8_t nWaveshapers;

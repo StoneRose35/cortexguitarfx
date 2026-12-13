@@ -12,7 +12,7 @@ extern "C" {
 
 #define FXPROGRAM1_HIGHCUT_DELTA (FXPROGRAM_HIGHCUT_VAL2-FXPROGRAM_HIGHCUT_VAL1)
 __ITCM_CODE
- float AmpModelHighGain::AmpModelHighGain::processSample(float sampleIn)
+ float AmpModelHighGain::AmpModelHighGain::processOneSample(float sampleIn)
 {
     float out;
 

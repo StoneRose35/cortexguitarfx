@@ -14,7 +14,7 @@ using namespace PiPicoFX;
 
 
 __ITCM_CODE
-float MultimodeFilter::MultimodeFilter::processSample(float sampleIn)
+float MultimodeFilter::MultimodeFilter::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

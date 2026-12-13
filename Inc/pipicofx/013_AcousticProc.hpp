@@ -24,7 +24,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~AcousticProc();
-                float processSample(float);
+                float processOneSample(float);
                 float reverbTime;
                 ThreeBandEQType eq={
                     .lowShelf = {

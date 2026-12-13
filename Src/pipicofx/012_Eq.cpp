@@ -8,7 +8,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float Eq::Eq::processSample(float sampleIn)
+float Eq::Eq::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

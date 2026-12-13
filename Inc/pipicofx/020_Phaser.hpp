@@ -31,7 +31,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 //~Phaser();
-                float processSample(float);
+                float processOneSample(float);
 
                 float lfoPhase=0.0f;
                 float lfoPhaseInc=0.001f;

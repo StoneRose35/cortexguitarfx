@@ -22,7 +22,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~Reverb3();
-                float processSample(float);
+                float processOneSample(float);
                 float mix;
                 Reverb3Type reverb;
                 GainStageDataType presetVolume={

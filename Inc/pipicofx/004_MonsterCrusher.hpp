@@ -21,7 +21,7 @@ namespace PiPicoFX {
                     (void)discarded;
                     this->setup(0);
                 };
-                float processSample(float);
+                float processOneSample(float);
 
                 BitCrusherDataType bitcrusher={
                     .bitmask = 0x8000,

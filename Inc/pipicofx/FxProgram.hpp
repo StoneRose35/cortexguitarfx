@@ -22,7 +22,8 @@ class FxProgram : public AudioProcessor
         virtual ~FxProgram();
         void setup(uint8_t allocateMemory);
         uint8_t addParameter(FxProgramParameter*p);
-        float processSample(float);
+        void processSample(const float* input, float* output) override;
+        virtual float processOneSample(float);
         uint8_t getParameterCount(void);
         FxProgramParameter* getParameter(uint8_t pos);
         const char * getName();

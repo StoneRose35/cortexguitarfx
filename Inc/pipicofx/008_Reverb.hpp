@@ -22,7 +22,7 @@ namespace PiPicoFX {
                     this->setup(0);
                 };
                 ~Reverb();
-                float processSample(float);
+                float processOneSample(float);
                 ReverbType reverb={
                     .allpasses={},
                     .delayPointer=0,

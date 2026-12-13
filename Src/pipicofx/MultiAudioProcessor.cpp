@@ -81,101 +81,72 @@ uint8_t MultiAudioProcessor::setRouting(uint8_t r)
     return 1;
 }
 
-float MultiAudioProcessor::processSample(float s)
+namespace {
+// runs p on buf in place, tmp is scratch space
+void applySerial(AudioProcessor* p, float* buf, float* tmp)
 {
-    float sampleOut=0.0f;;
-    uint8_t processorsPresent = 0;
+    p->processSample(buf, tmp);
+    for (uint32_t c = 0; c < AUDIO_BUFFER_SIZE; c++) buf[c] = tmp[c];
+}
+
+// adds the output of p, fed with in, to acc
+void addParallel(AudioProcessor* p, const float* in, float* acc, float* tmp)
+{
+    p->processSample(in, tmp);
+    for (uint32_t c = 0; c < AUDIO_BUFFER_SIZE; c++) acc[c] += tmp[c];
+}
+}
+
+void MultiAudioProcessor::processSample(const float* s, float* sampleOut)
+{
+    float tmp[AUDIO_BUFFER_SIZE];
+    AudioProcessor* p0 = this->processors[0];
+    AudioProcessor* p1 = this->processors[1];
+    AudioProcessor* p2 = this->processors[2];
+    uint32_t c;
     switch (this->routing)
     {
         case MULTI_AUDIO_PROCESSOR_ROUTING_3S:
-            sampleOut = s;
-            if ((*(this->processors)) != 0)
-            {
-                sampleOut = (*(this->processors))->processSample(sampleOut);
-            }
-            if ((*(this->processors+1))!= 0)
-            {
-                sampleOut = (*(this->processors+1))->processSample(sampleOut);
-            }
-            if ((*(this->processors+2))!= 0)
-            {
-                sampleOut = (*(this->processors+2))->processSample(sampleOut);
-            }
+            for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = s[c];
+            if (p0 != 0) applySerial(p0, sampleOut, tmp);
+            if (p1 != 0) applySerial(p1, sampleOut, tmp);
+            if (p2 != 0) applySerial(p2, sampleOut, tmp);
             break;
         case MULTI_AUDIO_PROCESSOR_ROUTING_3P:
-            sampleOut = 0.0f;
-            if ((*(this->processors)) != 0)
+            if (p0 == 0 && p1 == 0 && p2 == 0)
             {
-                sampleOut += (*(this->processors))->processSample(s);
-                processorsPresent = 1;
+                for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = s[c];
+                break;
             }
-            if ((*(this->processors+1)) != 0)
-            {
-                sampleOut += (*(this->processors+1))->processSample(s);
-                processorsPresent = 1;
-            }
-            if ((*(this->processors+2)) != 0)
-            {
-                sampleOut += (*(this->processors+2))->processSample(s);
-                processorsPresent = 1;
-            }
-            if (!processorsPresent)
-            {
-                sampleOut = s;
-            }
+            for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = 0.0f;
+            if (p0 != 0) addParallel(p0, s, sampleOut, tmp);
+            if (p1 != 0) addParallel(p1, s, sampleOut, tmp);
+            if (p2 != 0) addParallel(p2, s, sampleOut, tmp);
             break;
         case MULTI_AUDIO_PROCESSOR_ROUTING_S_2P:
-            sampleOut = s;
-            if ((*(this->processors)) != 0)
-            {
-                sampleOut = (*(this->processors))->processSample(s);
-            }
-            if ((*(this->processors+1)) != 0)
-            {
-                sampleOut += (*(this->processors+1))->processSample(sampleOut);
-            }            
-            if ((*(this->processors+2)) != 0)
-            {
-                sampleOut += (*(this->processors+2))->processSample(sampleOut);
-            }
+            for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = s[c];
+            if (p0 != 0) applySerial(p0, sampleOut, tmp);
+            if (p1 != 0) addParallel(p1, sampleOut, sampleOut, tmp);
+            if (p2 != 0) addParallel(p2, sampleOut, sampleOut, tmp);
             break;
         case MULTI_AUDIO_PROCESSOR_ROUTING_2P_S:
-            sampleOut = 0.0f;
-            if ((*(this->processors)) != 0)
+            if (p0 == 0 && p1 == 0)
             {
-                sampleOut += (*(this->processors))->processSample(s);
-                processorsPresent = 1;
+                for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = s[c];
             }
-            if ((*(this->processors+1)) != 0)
+            else
             {
-                sampleOut += (*(this->processors+1))->processSample(s);
-                processorsPresent = 1;
+                for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = 0.0f;
+                if (p0 != 0) addParallel(p0, s, sampleOut, tmp);
+                if (p1 != 0) addParallel(p1, s, sampleOut, tmp);
             }
-            if (!processorsPresent)
-            {
-                sampleOut = s;
-            }
-            if ((*(this->processors+2))!= 0)
-            {
-                sampleOut = (*(this->processors+2))->processSample(sampleOut);
-            }
+            if (p2 != 0) applySerial(p2, sampleOut, tmp);
             break;
         case MULTI_AUDIO_PROCESSOR_ROUTING_2S_P:
-            sampleOut = s;
-            if ((*(this->processors)) != 0)
-            {
-                sampleOut = (*(this->processors))->processSample(sampleOut);
-            }
-            if ((*(this->processors+1))!= 0)
-            {
-                sampleOut = (*(this->processors+1))->processSample(sampleOut);
-            }
-            if ((*(this->processors+2))!= 0)
-            {
-                sampleOut += (*(this->processors+2))->processSample(s);
-            }
+            for (c = 0; c < AUDIO_BUFFER_SIZE; c++) sampleOut[c] = s[c];
+            if (p0 != 0) applySerial(p0, sampleOut, tmp);
+            if (p1 != 0) applySerial(p1, sampleOut, tmp);
+            if (p2 != 0) addParallel(p2, s, sampleOut, tmp);
             break;
     }
-    return sampleOut;
 }
-

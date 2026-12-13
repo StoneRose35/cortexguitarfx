@@ -19,7 +19,7 @@ class NamA2Lite : public FxProgram
             this->setup(0);
         }
         ~NamA2Lite() override;
-        float processSample(float input) override;
+        void processSample(const float* input, float* output) override;
         bool ready() const;
         GainStageDataType presetVolume={
             .gain=1.0f,

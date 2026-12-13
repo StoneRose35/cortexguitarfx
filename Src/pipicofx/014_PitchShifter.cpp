@@ -12,7 +12,7 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float PitchShifter::PitchShifter::processSample(float sampleIn)
+float PitchShifter::PitchShifter::processOneSample(float sampleIn)
 {
     float newIn=0.0f;
     if (this->isOn())

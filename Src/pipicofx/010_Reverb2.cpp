@@ -9,9 +9,9 @@ extern "C" {
 using namespace PiPicoFX;
 
 __ITCM_CODE
-float Reverb2::Reverb2::processSample(float sampleIn)
+float Reverb2::Reverb2::processOneSample(float sampleIn)
 {
-    FxProgram::processSample(sampleIn);
+    FxProgram::processOneSample(sampleIn);
     float newIn=0.0f;
     if (this->isOn())
     {

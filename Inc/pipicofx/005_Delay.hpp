@@ -23,7 +23,7 @@ namespace PiPicoFX {
                     (void)discarded;
                     this->setup(0);
                 };
-                float processSample(float);
+                float processOneSample(float);
                 DelayDataType delay={
                     .delayLine=0,
                     .delayLinePtr=0,
