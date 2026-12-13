@@ -230,6 +230,10 @@ void prepareSystemForDFU()
         NVIC_ClearPendingIRQ(DMA1_Stream0_IRQn);
         NVIC_DisableIRQ(DMA1_Stream0_IRQn);
         #endif
+
+        //adc readouts
+        NVIC_DisableIRQ(DMA1_Stream2_IRQn);
+        NVIC_ClearPendingIRQ(DMA1_Stream2_IRQn);
         
         //display update
         NVIC_DisableIRQ(DMA1_Stream3_IRQn);

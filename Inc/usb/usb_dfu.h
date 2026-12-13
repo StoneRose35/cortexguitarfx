@@ -1,7 +1,7 @@
 #ifndef USB_DFU_H
 #define USB_DFU_H
 #include "stdint.h"
-
+#include "usb/usb_common.h"
 // setup 
 
 #endif // USB_DFU_H

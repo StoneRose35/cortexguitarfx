@@ -1,5 +1,6 @@
 #include "pipicofx/FxProgram.hpp"
 #include "memoryRegions.h"
+#include "globalConfig.h"
 
 using namespace PiPicoFX;
 
@@ -66,7 +67,16 @@ FxProgramParameter* FxProgram::getParameter(uint8_t pos){
 }
 
 __QSPI_CODE
-float FxProgram::processSample(float sampleIn)
+void FxProgram::processSample(const float* input, float* output)
+{
+    for (uint32_t c = 0; c < AUDIO_BUFFER_SIZE; c++)
+    {
+        output[c] = this->processOneSample(input[c]);
+    }
+}
+
+__QSPI_CODE
+float FxProgram::processOneSample(float sampleIn)
 {
     if (this->getFreezeState() == FXP_FREEZE_STATE_FREEZING)
     {

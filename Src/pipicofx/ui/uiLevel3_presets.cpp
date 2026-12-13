@@ -15,20 +15,17 @@ extern "C" {
 #include "images/fwUpgradeOverlay.h"
 #include "images/aboutoverlay.h"
 #include "images/fwupdateScreen.h"
-#include "images/looperOverlay.h"
 #include "images/ledcoloroverlay.h"
 #include "images/toggleswitch_on.h"
 #include "images/toggleswitch_off.h"
 #include "pipicofx/fxPrograms.h"
 #include "stringFunctions.h"
 #include "drivers/stompswitches.h"
-#include "gen/version.h"
-#include "bootloader_activation.h"
 #include "pcm3060.h"
 #include "pipicofx/pipicofxui.h"
 #include "drivers/systick.h"
+#include "usb/usb_dfu.h"
 }
-#include "pipicofx/FxProgramLoader.hpp"
 #include "pipicofx/MultiAudioProcessor.hpp"
 #include "pipicofx/Presets.hpp"
 
@@ -376,7 +373,10 @@ static void enterReleasedCallback(void)
             savePreset(presets+currentPreset,currentBank*3 + currentPreset);
             uiStackPop();
             uiStackPush(3);
-            break;    
+            break;  
+        case EOM_FIRMWARE_UPDATE:
+            prepareSystemForDFU();
+            break;
     }
 }
 
