@@ -4,6 +4,7 @@
 #include "./../Inc/fonts/GFXfonts.h"
 #include "./../Inc/images/pipicofx_param_2_scaled.h"
 #include "./../Inc/images/pipicofx_param_1_scaled.h"
+#include "./../Inc/fonts/oled_font_5x7.h"
 #include "math.h"
 #include "stdio.h"
 #include "string.h"
@@ -62,6 +63,7 @@ void gfxFontDemo(void)
     imgPtr.sx=128;
     imgPtr.sy=64;
     imgPtr.type = BWIMAGE_BW_IMAGE_STRUCT_HORIZONTAL_BYTES;
+    imgPtr.byteSize=1024;
     imgPtr.data=(uint8_t*)malloc(1024);
     for (uint8_t f=0;f<(sizeof(gfxfonts)/sizeof(GFXfont*));f++)
     {

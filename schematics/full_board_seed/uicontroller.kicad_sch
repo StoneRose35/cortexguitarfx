@@ -4,6 +4,10 @@
 	(generator_version "8.0")
 	(uuid "afbbdba0-dcd4-4073-b639-98ec71a66fa2")
 	(paper "A4")
+	(title_block
+		(title "FreeStompFX")
+		(rev "0.3.0")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x11_Pin"
 			(pin_names

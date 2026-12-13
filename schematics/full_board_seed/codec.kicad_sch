@@ -4,6 +4,10 @@
 	(generator_version "8.0")
 	(uuid "d0e532a2-f630-4afb-9776-913aab33aeb3")
 	(paper "A4")
+	(title_block
+		(title "FreeStompFX")
+		(rev "0.3.0")
+	)
 	(lib_symbols
 		(symbol "Audio:PCM3060"
 			(exclude_from_sim no)
@@ -3282,7 +3286,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder"
 			(at 220.6752 88.9 0)
 			(effects
 				(font
@@ -3752,7 +3756,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder"
 			(at 171.1452 40.64 0)
 			(effects
 				(font
@@ -3825,7 +3829,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder"
 			(at 200.3552 45.72 0)
 			(effects
 				(font

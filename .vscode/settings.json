@@ -82,5 +82,6 @@
         "pcm3060.h": "c"
     },
     "cmake.configureOnOpen": false,
-    "cortex-debug.variableUseNaturalFormat": false
+    "cortex-debug.variableUseNaturalFormat": false,
+    "cmake.sourceDirectory": "/home/philipp/Projekte/PiPicoFX/CortexGuitarFx/tools/pioasm_src"
 }
