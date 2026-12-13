@@ -4,37 +4,57 @@ import numpy as np
 if __name__ == "__main__":
     with  open("exptable.c", "wt") as f:
         descstr= """#include "stdint.h"
-// exponential function table covering the range of 1/32768 up to 32767/32768 typically expressed as fixed point 2byte (q15) integers as 10^((x-32768)/7256.64) 
-// thus mapping to the full q15 range
 
 
-const int16_t exptable[]= {
+__attribute__ ((section (".qspi_data")))
+const float exptable[]= {
 
 """
+        dbvalues = """
+__attribute__ ((section (".qspi_data")))
+const float dbvalues[] = {
+"""
         epilogue = """
-int16_t fastexp(int16_t x)
+__attribute__ ((section (".qspi_code")))
+float fastexp(float x)
 {
-    return *(exptable + (uint16_t)x);
+    uint32_t c=0;
+    if (x < -120.0f)
+    {
+        return exptable[0];
+    }
+    if (x > 20.0f)
+    {
+        return dbvalues[280];
+    }
+    while(dbvalues[c] < x)
+    {
+        c++;
+    }
+    return (exptable[c] - exptable[c-1])/(dbvalues[c] - dbvalues[c-1])*(x-dbvalues[c-1]);
 }
 
 """
-        qfact =  np.floor(-32767/np.log10(1./32768.)*1000000.)/1000000.
         f.write(descstr)
-        vals = range(0,32768,1)
+        vals = np.arange(-120.0,20.5,(20.51+120.0)/256)
+        cnt=0
         for v in vals:
-            if v == 0:
-                expv = 0
-            else:
-                expv = int(np.power(10.,(v-32768.)/qfact)*32768)
+
+            expv = np.power(10.,v/20.0)
             
-            f.write("0x{:02X}, ".format(expv))
-            #print("0x{:02X}, ".format(logv),end="")
-            if v%16== 0:
+            f.write("{:.9f}f, ".format(expv))
+            cnt+=1
+            if cnt%16 == 0:
                 f.write("\r\n")
-                #print("")
-            if v%1024== 0:
+
+        f.write("\r\n};\r\n")
+        f.write(dbvalues)
+        cnt=0
+        for v in vals:
+            f.write("{:.9f}f, ".format(v))
+            cnt+=1
+            if cnt%16 == 0:
                 f.write("\r\n")
-                #print("")
         f.write("\r\n};\r\n")
         f.write(epilogue)
         f.close()

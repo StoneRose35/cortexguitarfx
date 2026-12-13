@@ -109,5 +109,4 @@ if __name__ == "__main__":
     #generate_curved_overdrive()
     #generate_asymmetric_od()
 
-    generate_matrix_transfer_function(0.9, 0.91, 0.975, 0.98,64,do_plot=False,output_type=OUTPUT_TYPE_INT16,npoints=256)
-    
+    generate_matrix_transfer_function(0.9, 0.91, 0.975, 0.98,64,do_plot=False,output_type=OUTPUT_TYPE_FLOAT,npoints=256)

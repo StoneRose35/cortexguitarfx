@@ -6,21 +6,23 @@
 
 #define REV3_MODULATOR_STATE_RISING 0
 #define REV3_MODULATOR_STATE_FALLING 1
-
+#define DIFFUSOR_SIZE 2048
 typedef struct 
 {
     HadamardDiffuserType diffusers[8];
     DelayDataType delay;
     int16_t delayModulationTime;
-    int16_t delayModulationDepth;
+    float delayModulationDepth;
+    float gainIn;
     int16_t sampleCounter;
     uint16_t delayLength;
     uint8_t modulatorState; // 0: rising, 1: falling
     uint8_t modulation;
+    uint8_t frozen;
 } Reverb3Type;
 
-void initReverb3(Reverb3Type*data);
-int16_t reverb3processSample(int16_t sampleIn,Reverb3Type*data);
+void initReverb3(Reverb3Type*,float*);
+float reverb3processSample(float sampleIn,Reverb3Type*data);
 
 
 #endif

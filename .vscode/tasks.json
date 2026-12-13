@@ -1,18 +1,35 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558
-    // for the documentation about the tasks.json format
     "version": "2.0.0",
     "tasks": [
         {
             "label": "Build using make",
             "type": "shell",
-            "command": "make clean_objs;make -j8 all",
+            "command": "make clean_objs; make -j8 all",
             "problemMatcher": [],
             "group": {
                 "kind": "build",
                 "isDefault": true
-            },
-            "detail": "Main Builder: generates the UF2-Firmware to put onto the Raspberry Pi Pico"
+            }
+        },
+        {
+            "label": "Build and program using make",
+            "type": "shell",
+            "command": "make clean_objs; make -j16 program_dfu",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Clean using make",
+            "type": "shell",
+            "command": "make clean",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
         },
         {
             "label": "Build tests",
@@ -22,121 +39,22 @@
         },
         {
             "type": "cppbuild",
-            "label": "C/C++: gcc-9 Aktive Datei kompilieren",
-            "command": "/usr/bin/gcc-9",
-            "args": [
-                "-I./../Inc",
-                "-fdiagnostics-color=always",
-                "-g",
-                "${file}", "../Src/common/stringFunctions.c", "../Src/common/piRegulator.c",
-                "-o",
-                "${fileDirname}/${fileBasenameNoExtension}"
-            ],
-            "options": {
-                "cwd": "${fileDirname}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "detail": "Vom Debugger generierte Aufgabe."
-        },
-        {
-            "type": "cppbuild",
             "label": "compile offline audio processor",
-            "command": "/usr/bin/gcc-9",
+            "command": "g++",
             "args": [
                 "-I./Inc",
                 "-I./Tests/inc",
                 "-fdiagnostics-color=always",
                 "-g",
-                "./Tests/processThroughFxProgram.c", "./Src/common/audio/*.c",
-                "./Src/common/stringFunctions.c","./Src/pipicofx/fxProgram*.c","./Tests/libs/wavReader.c",
-                "./Src/common/math/*.c",
+                "./Src/pipicofx/FxProgram.cpp",
+                "./Src/pipicofx/FxProgramLoader.cpp",
+                "./Src/pipicofx/FxProgramParameter.cpp",
+                "./Src/pipicofx/0*.cpp",
+                "./Src/pipicofx/*AudioProcessor.cpp",
+                "out/*.o",
+                "./Tests/processThroughFxProgram.cpp",
                 "-o",
-                "./Tests/processThroughFxProgram", "-lm"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "detail": "Function to run a given wavefile through a predefined fx program."
-        },
-        {
-            "type": "cppbuild",
-            "label": "compile fxprogram integration test",
-            "command": "/usr/bin/gcc-9",
-            "args": [
-                "-I./Inc",
-                "-I./Tests/inc",
-                "-fdiagnostics-color=always",
-                "-g",
-                "./Tests/fxprograms_integrationtest.c", "./Src/common/audio/*.c",
-                "./Src/common/stringFunctions.c","./Src/pipicofx/fxProgram*.c","./Tests/libs/wavReader.c",
-                "./Src/common/math/*.c",
-                "-o",
-                "./Tests/fxprograms_integrationtest", "-lm"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "detail": "Function to run a given wavefile through a predefined fx program."
-        },
-        {
-            "type": "cppbuild",
-            "label": "compile generateUnitPulseWav",
-            "command": "/usr/bin/gcc-9",
-            "args": [
-                "-I./Inc",
-                "-I./Tests/inc",
-                "-fdiagnostics-color=always",
-                "-g",
-                "./Tests/generateUnitPulseWav.c","./Tests/libs/wavReader.c",
-                "-o",
-                "./Tests/generateUnitPulseWav", "-lm"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "detail": "Generates a Unit Pulse Wav File"
-        },
-        {
-            "type": "cppbuild",
-            "label": "compile bitmap helper",
-            "command": "/usr/bin/gcc-9",
-            "args": [
-                "-I./Inc",
-                "-I./Inc/graphics",
-                "-I./Tests/inc",
-                "-I./Inc/fonts",
-                "-fdiagnostics-color=always",
-                "-g",
-                "./Tests/pipicouitest.c", "./Src/common/graphics/bwgraphics.c", "./Tests/libs/*.c", 
-                "-o",
-                "./Tests/pipicouitest",
+                "./Tests/processThroughFxProgram",
                 "-lm"
             ],
             "options": {
@@ -149,6 +67,59 @@
                 "kind": "build",
                 "isDefault": true
             },
+            "dependsOn": "compile c part for c++ test",
+            "detail": "Function to run a given wavefile through a predefined fx program."
+        },
+        {
+            "type": "cppbuild",
+            "label": "compile generateUnitPulseWav",
+            "command": "/usr/bin/gcc-9",
+            "args": [
+                "-I./Inc",
+                "-I./Tests/inc",
+                "-fdiagnostics-color=always",
+                "-DFLOAT_AUDIO",
+                "-g",
+                "./Tests/generateUnitPulseWav.c",
+                "./Tests/libs/wavReader.c",
+                "-o",
+                "./Tests/generateUnitPulseWav",
+                "-lm"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Generates a Unit Pulse Wav File"
+        },
+        {
+            "type": "cppbuild",
+            "label": "compile bitmap helper",
+            "command": "/usr/bin/gcc-9",
+            "args": [
+                "-I./Inc",
+                "-I./Tests/inc",
+                "-fdiagnostics-color=always",
+                "-DFLOAT_AUDIO",
+                "-DMEMORY_REGIONS_H",
+                "-g",
+                "./Tests/pipicouitest.c",
+                "./Src/common/graphics/bwgraphics.c",
+                "./Tests/libs/*.c",
+                "-o",
+                "./Tests/pipicouitest",
+                "-lm"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
             "detail": "Rendering OLED display images to Bitmaps."
         },
         {
@@ -159,10 +130,39 @@
                 "-I./Inc",
                 "-I./Tests/inc",
                 "-fdiagnostics-color=always",
+                "-DFLOAT_AUDIO",
                 "-g",
-                "./Tests/audioTest.c", "./Src/common/audio/*.c","./Src/common/stringFunctions.c","./Src/pipicofx/fxProgram*.c","./Tests/libs/wavReader.c",
+                "./Tests/audioTest.c",
+                "./Src/common/audio/*.c",
+                "./Src/common/math/*.c",
+                "./Src/common/stringFunctions.c",
+                "./Src/pipicofx/delayMemoryHandler.c",
+                "./Tests/libs/wavReader.c",
                 "-o",
-                "./Tests/audioTest", "-lm"
+                "./Tests/audioTest",
+                "-lm"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Audio Unit Tests."
+        },
+        {
+            "type": "cppbuild",
+            "label": "bin2dfu erstellen",
+            "command": "g++",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-I",
+                "${workspaceFolder}/Inc",
+                "-g",
+                "${workspaceFolder}/tools/bins2dfu_src/bin2dfu.cpp",
+                "-o",
+                "${workspaceFolder}/tools/bins2dfu"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -172,22 +172,102 @@
             ],
             "group": {
                 "kind": "build",
-                "isDefault": true
+                "isDefault": false
             },
-            "detail": "Audio Unit Tests."
+            "detail": "Erstellt das Tool bin2dfu."
         },
         {
             "type": "cppbuild",
-            "label": "compile compressor test",
-            "command": "/usr/bin/gcc-9",
+            "label": "flash2dfu erstellen",
+            "command": "g++",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-I",
+                "${workspaceFolder}/Inc",
+                "-g",
+                "${workspaceFolder}/tools/flash2dfu_src/flash2dfu.cpp",
+                "-o",
+                "${workspaceFolder}/tools/flash2dfu"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "detail": "Erstellt das Tool flash2dfu."
+        },
+        {
+            "type": "cppbuild",
+            "label": "compile c part for c++ test",
+            "command": "/usr/bin/gcc",
+            "args": [
+                "-I./../Inc",
+                "-fdiagnostics-color=always",
+                "-g",
+                "-c",
+                "./../Src/common/audio/*.c",
+                "./../Src/common/stringFunctions.c",
+                "./../Src/common/math/*.c",
+                "./../Src/pipicofx/delayMemoryHandler.c",
+                "./../Tests/libs/wavReader.c"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/out"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build"
+        },
+        {
+            "type": "cppbuild",
+            "label": "C/C++: gcc-9 Aktive Datei kompilieren",
+            "command": "g++",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-I",
+                "${workspaceFolder}/Inc",
+                "-g",
+                "${file}",
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "detail": "Vom Debugger generierte Aufgabe."
+        },
+        {
+            "type": "cppbuild",
+            "label": "compile active c++ file with fx programs",
+            "command": "g++",
             "args": [
                 "-I./Inc",
                 "-I./Tests/inc",
                 "-fdiagnostics-color=always",
                 "-g",
-                "./Tests/compressorTest.c", "./Src/common/audio/*.c","./Src/common/stringFunctions.c","./Src/common/math/*.c","./Tests/libs/wavReader.c",
+                "./Src/pipicofx/FxProgram.cpp",
+                "./Src/pipicofx/FxProgramLoader.cpp",
+                "./Src/pipicofx/FxProgramParameter.cpp",
+                "./Src/pipicofx/0*.cpp",
+                "./Src/pipicofx/*AudioProcessor.cpp",
+                "out/*.o",
+                "${file}",
                 "-o",
-                "./Tests/compressorTest", "-lm"
+                "./Tests/out/${fileBasenameNoExtension}",
+                "-lm"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -199,7 +279,8 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "Audio Unit Tests."
-        },
+            "dependsOn": "compile c part for c++ test",
+            "detail": "Compiles the current c++ file with the audio libs, "
+        }
     ]
 }

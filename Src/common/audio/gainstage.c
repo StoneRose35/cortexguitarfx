@@ -1,21 +1,18 @@
 #include "audio/gainstage.h"
 #include "audio/audiotools.h"
+#include "memoryRegions.h"
 
+__QSPI_CODE
 void initGainstage(GainStageDataType*data)
 {
-    data->gain=256;
-    data->offset=0;
+    data->gain=1.0f;
+    data->offset=0.0f;
 }
 
-int16_t gainStageProcessSample(int16_t sampleIn,GainStageDataType*data)
+__ITCM_CODE
+float gainStageProcessSample(float sampleIn,GainStageDataType*data)
 {
-    int16_t sampleOut;
-    int32_t sampleWord = (int32_t)sampleIn;
-    volatile uint32_t * audioStatePtr = getAudioStatePtr();
-    sampleWord = sampleWord* data->gain;
-    sampleWord >>= 8;
-    sampleWord = sampleWord + data->offset;
-
-    sampleOut = (int16_t)clip(sampleWord,audioStatePtr);
+    float sampleOut;
+    sampleOut = sampleIn * data->gain + data->offset;
     return sampleOut;
 }

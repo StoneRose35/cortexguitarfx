@@ -4,7 +4,7 @@
 #include "stdint.h"
 extern const int16_t * logtable;
 extern const int16_t * exptable;
-int16_t fastlog(int16_t  x);
-int16_t fastexp(int16_t x);
-int16_t asDb(int16_t x);
+float fastlog(float  x);
+float fastexp(float x);
+
 #endif

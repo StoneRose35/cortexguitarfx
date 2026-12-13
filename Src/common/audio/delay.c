@@ -1,68 +1,102 @@
 #include "audio/delay.h"
 #include "audio/audiotools.h"
- 
- int16_t delayMemory[DELAY_LINE_LENGTH];
+#include "memoryRegions.h"
 
- DelayDataType singletonDelay;
 
-int16_t * getDelayMemoryPointer()
+
+
+void initDelay(DelayDataType*data,float * memoryPointer,uint32_t bufferLength)
 {
-    return delayMemory;
-}
-
-
-void clearDelayLine()
-{
-    uint32_t* delayMemPtr=(uint32_t*)getDelayMemoryPointer();
-    for(uint32_t c=0;c<(DELAY_LINE_LENGTH>>1);c++)
+    if (memoryPointer != 0)
     {
-        *(delayMemPtr+c)=0;
+        data->delayLine = memoryPointer;
+        data->delayBufferLength = bufferLength;
+        data->gainIn = 1.0f;
+        for (uint32_t c=0;c<bufferLength;c++)
+        {
+            data->delayLine[c]=0.0f;
+        }
+        data->delayLinePtr=0;
     }
 }
 
-void initDelay(DelayDataType*data,int16_t *  memoryPointer,uint32_t bufferLength)
-{
-    data->delayLine = memoryPointer;
-    data->delayBufferLength=bufferLength;
-    for (uint32_t c=0;c<bufferLength;c++)
-    {
-        data->delayLine[c]=0;
-    }
-    data->delayInSamples=1;
-    data->delayLinePtr=0;
-    data->feedback=0;
-    data->mix=0;
-    data->feedbackFunction=0;
-    data->feebackData=0;
-}
-int16_t delayLineProcessSample(int16_t sampleIn,DelayDataType*data)
+
+float delayLineProcessSample(float sampleIn,DelayDataType*data)
 {
     uint32_t delayIdx;
-    int16_t sampleOut;
-    int32_t sampleFedBack;
-    volatile uint32_t * audioStatePtr = getAudioStatePtr();
+    float sampleOut;
+    float sampleFedBack;
+    if (data->delayLine == 0)
+    {
+        return sampleIn;
+    }
+
     delayIdx = (data->delayLinePtr - data->delayInSamples) & (data->delayBufferLength -1);
 
-    sampleOut = ((*(data->delayLine +delayIdx)*data->mix) >> 15) + ((sampleIn*(32767 - data->mix)) >> 15);
-    sampleFedBack = *(data->delayLine +delayIdx); //sampleOut;
-
-    if (data->feedbackFunction != 0)
+    sampleOut = data->mix*(*(data->delayLine +delayIdx) - sampleIn) + sampleIn;//  *(data->delayLine +delayIdx)*data->mix + sampleIn*(1.0f - data->mix);
+    if (!data->frozen)
     {
-        sampleFedBack = (int32_t)data->feedbackFunction((int16_t)sampleFedBack,data->feebackData);
+        sampleFedBack = *(data->delayLine +delayIdx);
+        if (data->feedbackFunction != 0)
+        {
+            sampleFedBack = data->feedbackFunction(sampleFedBack,data->feebackData);
+        }
+        sampleFedBack=data->feedback*sampleFedBack;
+        *(data->delayLine + data->delayLinePtr) = sampleIn*data->gainIn + sampleFedBack;
     }
-    sampleFedBack = ((data->feedback*sampleFedBack) >> 14);
+    else // frozen: 100% feedback, no more input
+    {
+        *(data->delayLine + data->delayLinePtr) = *(data->delayLine +delayIdx);
+    }
+    data->delayLinePtr++;
+    data->delayLinePtr &= (data->delayBufferLength -1UL);
 
-    sampleFedBack = clip(sampleFedBack,audioStatePtr);
-    *(data->delayLine + data->delayLinePtr) = (sampleIn>>1) + (((int16_t)sampleFedBack)>>1);
+
+    return sampleOut;
+}
+
+
+float delayLineWetProcessSample(float sampleIn,DelayDataType*data)
+{
+    uint32_t delayIdx;
+    float sampleOut;
+    float sampleFedBack;
+
+        if (data->delayLine == 0)
+    {
+        return sampleIn;
+    }
+    
+    delayIdx = (data->delayLinePtr - data->delayInSamples) & (data->delayBufferLength -1);
+
+    sampleOut = *(data->delayLine +delayIdx);
+    if (!data->frozen)
+    {
+        sampleFedBack = *(data->delayLine +delayIdx); //sampleOut;
+
+        if (data->feedbackFunction != 0)
+        {
+            sampleFedBack = data->feedbackFunction(sampleFedBack,data->feebackData);
+        }
+        sampleFedBack *= data->feedback;
+
+        *(data->delayLine + data->delayLinePtr) = sampleIn*data->gainIn + sampleFedBack;
+    }
+    else
+    {
+        *(data->delayLine + data->delayLinePtr) = *(data->delayLine +delayIdx);
+    }
     data->delayLinePtr++;
     data->delayLinePtr &= (data->delayBufferLength -1);
     return sampleOut;
 }
 
-int16_t getDelayedSample(DelayDataType*data)
+
+
+float getDelayedSample(DelayDataType*data)
 {
     uint32_t delayIdx;
-    int16_t sampleOut;
+    float sampleOut;
 
     delayIdx = (data->delayLinePtr - data->delayInSamples) & (data->delayBufferLength -1);
     sampleOut = *(data->delayLine +delayIdx);
@@ -70,9 +104,13 @@ int16_t getDelayedSample(DelayDataType*data)
     return sampleOut;
 }
 
-void addSampleToDelayline(int16_t sampleIn,DelayDataType*data)
+
+
+
+void addSampleToDelayline(float sampleIn,DelayDataType*data)
 {
     *(data->delayLine + data->delayLinePtr) = sampleIn;
     data->delayLinePtr++;
     data->delayLinePtr &= (data->delayBufferLength -1);
 }
+

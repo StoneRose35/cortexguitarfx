@@ -1,16 +1,24 @@
-
 #include "audio/simpleChorus.h"
+#include "audio/delay.h"
+#include "memoryRegions.h"
+#include "pipicofx/delayMemoryHandler.h"
 
-//static int16_t delayBuffer[2048];
+/** set frequency in Hz/100 */
+__QSPI_CODE
+void simpleChorusSetFrequency(uint16_t freq,SimpleChorusType*data)
+{
+    data->lfoPhaseinc=freq*4*256*SIMPLE_CHORUS_LFO_DIVIDER/4800000;
+    data->frequency = freq;
+}
 
-//static volatile SimpleChorusType simpleChorusData;
-//static volatile uint16_t lfoUpdateCnt=0;
 
+__QSPI_CODE
 void initSimpleChorus(SimpleChorusType*data)
 {
-    for(uint16_t c=0;c<2048;c++)
+    data->delayBuffer = mallocDelayMemory(2048<<2);
+    for(uint16_t c=0;c<SIMPLE_CHORUS_DELAY_SIZE;c++)
     {
-        data->delayBuffer[c]=0;
+        data->delayBuffer[c]=0.0f;
     }
     data->lfoQuadrant=0;
     data->lfoVal=0;
@@ -18,20 +26,14 @@ void initSimpleChorus(SimpleChorusType*data)
     data->lfoPhaseinc=data->frequency*4*256*SIMPLE_CHORUS_LFO_DIVIDER/4800000;
 }
 
-/** set frequency in Hz/100 */
-void simpleChorusSetFrequency(uint16_t freq,SimpleChorusType*data)
+__ITCM_CODE
+float simpleChorusProcessSample(float sampleIn,SimpleChorusType*data)
 {
-    data->lfoPhaseinc=freq*4*256*SIMPLE_CHORUS_LFO_DIVIDER/4800000;
-    data->frequency=freq;
-}
-
-
-int16_t simpleChorusProcessSample(int16_t sampleIn,SimpleChorusType*data)
-{
-    int16_t delayPtr;
-    int16_t sampleOut;
+    uint16_t delayPtr;
+    float sampleOut;
     int16_t lfoValInterp;
     data->lfoUpdateCnt++;
+
     if (data->lfoUpdateCnt == SIMPLE_CHORUS_LFO_DIVIDER)
     {
         data->lfoValOld = data->lfoVal;
@@ -61,12 +63,8 @@ int16_t simpleChorusProcessSample(int16_t sampleIn,SimpleChorusType*data)
         data->delayInputPtr &= (SIMPLE_CHORUS_DELAY_SIZE-1);
         lfoValInterp = data->lfoValOld + ((data->lfoUpdateCnt*(data->lfoVal - data->lfoValOld)) >> 8);
         // compute current index of the delay pointer
-        delayPtr = (data->delayInputPtr-1) - SIMPLE_CHORUS_MIN_DELAY - (((lfoValInterp+0xFF)*data->depth) >> 8);
-        if (delayPtr < 0)
-        {
-            delayPtr = SIMPLE_CHORUS_DELAY_SIZE + delayPtr;
-        }  
-        sampleOut = ((sampleIn*(0xFF - data->mix)) >> 8) + (((data->mix*data->delayBuffer[delayPtr])>>8));
+        delayPtr = (data->delayInputPtr - SIMPLE_CHORUS_MIN_DELAY - (((lfoValInterp+0xFF)*data->depth) >> 8)) & (SIMPLE_CHORUS_DELAY_SIZE-1); 
+        sampleOut=sampleIn*(1.0f-data->mix) + data->mix*data->delayBuffer[delayPtr];
         *(data->delayBuffer + data->delayInputPtr++)=sampleIn;
         return sampleOut;
 }

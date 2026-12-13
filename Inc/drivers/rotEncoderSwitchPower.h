@@ -2,8 +2,13 @@
 #define _ROTARY_ENCODER_H_
 #include <stdint.h>
 
-#define ROTARY_ENCODER_DEBOUNCE 1
+#define ROTARY_ENCODER_DEBOUNCE 10
+#define SWITCH_DEBOUNCE 30
 
+typedef struct {
+    int16_t increment; // the actual increment value
+    int32_t speed; // the number of increments in the last 10 ms
+} RotaryEncoderIncrementType;
 
 void initRotaryEncoder(const uint8_t* pins,const uint8_t nswitches);
 
@@ -15,11 +20,11 @@ void clearPressedStickyBit(uint8_t nr);
 
 void clearReleasedStickyBit(uint8_t nr);
 
-int16_t getStickyIncrementDelta();
-
 void clearStickyIncrementDelta();
 
-uint32_t getRotaryDeltaT();
+uint8_t getMomentarySwitchValue(uint8_t sw);
+
+void getStickyIncrementAndSpeed(RotaryEncoderIncrementType * res);
 
 #endif
 

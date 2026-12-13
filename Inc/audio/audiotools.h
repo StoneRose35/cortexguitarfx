@@ -11,28 +11,29 @@
 #define AUDIO_STATE_OUTPUT_CLIPPED 6
 
 #include "stdint.h"
-#ifdef RP2040_FEATHER
-inline int32_t clip(int32_t sample,volatile uint32_t*audioStatePtr)
+
+
+inline float clip(float sample,volatile uint32_t*audioStatePtr)
 {
-    if (sample > 32767)
+    if (sample > 0.999999881f)
     {
         *audioStatePtr |= (1 << AUDIO_STATE_OUTPUT_CLIPPED);
-        return 32767;
+        return 0.999999881f;
     }
-    else if (sample < -32768)
+    else if (sample < -1.0f)
     {
         *audioStatePtr |= (1 << AUDIO_STATE_OUTPUT_CLIPPED);
-        return -32768;
+        return -1.0f;
     }
     else
     {
         return sample;
     }
 }
-#else
-int32_t clip(int32_t sample,volatile uint32_t *);
-#endif
+
 
 volatile uint32_t * getAudioStatePtr(); 
+
+typedef float(*AudioProcessorFunc)(float,void*); 
 
 #endif

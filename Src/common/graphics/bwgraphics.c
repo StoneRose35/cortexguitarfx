@@ -1,11 +1,15 @@
 #include "graphics/gfxfont.h"
-
 #include "graphics/bwgraphics.h"
+#include "stdint.h"
 #include "stdlib.h"
-#ifdef RP2040_FEATHER
-#include "romfunc.h"
-#else
 #include "math.h"
+#include "memoryRegions.h"
+#ifdef HARDWARE
+extern const uint8_t oled_font_5x7[98][5];
+#else
+#include "fonts/oled_font_5x7.h"
+#endif
+
 float fsqrt(float a)
 {
     return sqrtf(a);
@@ -29,10 +33,8 @@ float fsin(float x)
 	return sinf(x);
 }
 
-#endif
 
-extern const uint8_t oled_font_5x7[98][5];
-
+__QSPI_CODE
 void changeLine(float spx,float spy,float epx, float epy,uint8_t draw,BwImageType* img)
 {
 	float dy,dx,absdy,absdx,delta;
@@ -260,16 +262,19 @@ void changeLine(float spx,float spy,float epx, float epy,uint8_t draw,BwImageTyp
 	}
 }
 
-void drawLine(float spx,float spy,float epx, float epy,BwImageType* img)
+__QSPI_CODE
+void drawLineFloat(float spx,float spy,float epx, float epy,BwImageType* img)
 {
 	changeLine(spx,spy,epx,epy,1,img);
 }
 
-void clearLine(float spx,float spy,float epx, float epy,BwImageType* img)
+__QSPI_CODE
+void clearLineFloat(float spx,float spy,float epx, float epy,BwImageType* img)
 {
 	changeLine(spx,spy,epx,epy,0,img);
 }
 
+__QSPI_CODE
 void drawHorizontal(uint8_t yval,int8_t sx, int8_t ex, BwImageType*img)
 {
 	if (sx > ex)
@@ -288,6 +293,7 @@ void drawHorizontal(uint8_t yval,int8_t sx, int8_t ex, BwImageType*img)
 	}
 }
 
+__QSPI_CODE
 void drawVertical(uint8_t xval,int8_t sy, int8_t ey, BwImageType*img)
 {
 	if (sy > ey)
@@ -306,6 +312,7 @@ void drawVertical(uint8_t xval,int8_t sy, int8_t ey, BwImageType*img)
 	}
 }
 
+__QSPI_CODE
 void clearHorizontal(uint8_t yval,int8_t sx, int8_t ex, BwImageType*img)
 {
 	if (sx > ex)
@@ -324,6 +331,7 @@ void clearHorizontal(uint8_t yval,int8_t sx, int8_t ex, BwImageType*img)
 	}
 }
 
+__QSPI_CODE
 void clearVertical(uint8_t xval,int8_t sy, int8_t ey, BwImageType*img)
 {
 	if (sy > ey)
@@ -341,6 +349,146 @@ void clearVertical(uint8_t xval,int8_t sy, int8_t ey, BwImageType*img)
 		}
 	}
 }
+
+__QSPI_CODE
+void setLineSmallSlope(uint8_t xstart,uint8_t ystart, uint8_t xend, uint8_t yend,uint8_t doDraw,BwImageType*img)
+{
+	if (xend < xstart)
+	{
+		uint8_t swap;
+		swap = xend;
+		xend = xstart;
+		xstart = swap;
+
+		swap = yend;
+		yend = ystart;
+		ystart = swap;
+	}
+	int8_t dx = xend - xstart;
+	int8_t dy = yend - ystart;
+	int8_t yIncrement = 1;
+	int16_t D;
+	if (dy < 0 )
+	{
+		yIncrement = -1;
+		dy = -dy;
+	}
+	D = (dy << 1) - dx;
+	uint8_t y = ystart;
+	for (uint8_t x=xstart;x<=xend;x++)
+	{
+		if (doDraw)
+		{
+			setPixel(x,y,img);
+		}
+		else
+		{
+			clearPixel(x,y,img);
+		}
+		if (D > 0)
+		{
+			y += yIncrement;
+			D += (dy-dx) << 1;
+		}
+		else
+		{
+			D += 2*dy;
+		}
+	}
+}
+
+__QSPI_CODE
+void setLineLargeSlope(uint8_t xstart, uint8_t ystart,uint8_t xend, uint8_t yend,uint8_t doDraw,BwImageType*img)
+{
+	if (yend < ystart)
+	{
+		uint8_t swap;
+		swap = yend;
+		yend = ystart;
+		ystart = swap;
+
+		swap = xend;
+		xend = xstart;
+		xstart = swap;
+	}
+	int8_t dx = xend - xstart;
+	int8_t dy = yend - ystart;
+	int8_t xIncrement = 1;
+	int16_t D;
+	if (dx < 0 )
+	{
+		xIncrement = -1;
+		dx = -dx;
+	}
+	D = (dx << 1) - dy;
+	uint8_t x = xstart;
+	for (uint8_t y=ystart;y<=yend;y++)
+	{
+		if (doDraw)
+		{
+			setPixel(x,y,img);
+		}
+		else
+		{
+			clearPixel(x,y,img);
+		}
+		if (D > 0)
+		{
+			x += xIncrement;
+			D += (dx-dy) << 1;
+		}
+		else
+		{
+			D += 2*dx;
+		}
+	}
+}
+
+__QSPI_CODE
+void drawLine(uint8_t xstart,uint8_t ystart,uint8_t xend, uint8_t yend,BwImageType*img)
+{
+	if (abs(yend-ystart) < abs(xend-xstart))
+	{
+		setLineSmallSlope(xstart,ystart,xend,yend,1,img);
+	}
+	else
+	{
+		setLineLargeSlope(xstart,ystart,xend,yend,1,img);
+	}
+}
+
+__QSPI_CODE
+void clearLine(uint8_t xstart,uint8_t ystart,uint8_t xend, uint8_t yend,BwImageType*img)
+{
+	if (abs(yend-ystart) < abs(xend-xstart))
+	{
+		setLineSmallSlope(xstart,ystart,xend,yend,0,img);
+	}
+	else
+	{
+		setLineLargeSlope(xstart,ystart,xend,yend,0,img);
+	}
+}
+
+__QSPI_CODE
+void drawRectFrame(uint8_t xstart,uint8_t ystart,uint8_t xend,uint8_t yend,BwImageType*img)
+{
+	drawHorizontal(ystart,xstart,xend,img);
+	drawHorizontal(yend,xstart,xend,img);
+	drawVertical(xstart,ystart,yend,img);
+	drawVertical(xend,ystart,yend,img);
+}
+
+
+__QSPI_CODE
+void clearRectFrame(uint8_t xstart,uint8_t ystart,uint8_t xend,uint8_t yend,BwImageType*img)
+{
+	clearHorizontal(ystart,xstart,xend,img);
+	clearHorizontal(yend,xstart,xend,img);
+	clearVertical(xstart,ystart,yend,img);
+	clearVertical(xend,ystart,yend,img);
+}
+__QSPI_CODE
 void drawOval(float ax,float ay,float cx,float cy,BwImageType*img)
 {
 	float fix,fiy,dr;
@@ -359,6 +507,7 @@ void drawOval(float ax,float ay,float cx,float cy,BwImageType*img)
 	}
 }
 
+__QSPI_CODE
 void clearOval(float ax,float ay,float cx,float cy,BwImageType*img)
 {
 	float fix,fiy,dr;
@@ -377,11 +526,12 @@ void clearOval(float ax,float ay,float cx,float cy,BwImageType*img)
 	}
 }
 
+__QSPI_CODE
 void clearSquare(float spx, float spy,float epx, float epy,BwImageType* img)
 {
-	uint32_t dx,dy;
-	dx=(uint32_t)float2int(epx-spx);
-	dy=(uint32_t)float2int(epy-spy);
+	int32_t dx,dy;
+	dx=(int32_t)float2int(epx-spx);
+	dy=(int32_t)float2int(epy-spy);
 	int32_t px,py;
 	px=float2int(spx);
 	py=float2int(spy);
@@ -394,11 +544,12 @@ void clearSquare(float spx, float spy,float epx, float epy,BwImageType* img)
 	}
 }
 
+__QSPI_CODE
 void clearSquareInt(uint8_t spx, uint8_t spy,uint8_t  epx, uint8_t  epy,BwImageType* img)
 {
-	uint32_t dx,dy;
-	dx=(uint32_t)(epx-spx);
-	dy=(uint32_t)(epy-spy);
+	int32_t dx,dy;
+	dx=(int32_t)(epx-spx);
+	dy=(int32_t)(epy-spy);
 
 	for (int32_t cx = 0;cx<dx;cx++)
 	{
@@ -409,6 +560,7 @@ void clearSquareInt(uint8_t spx, uint8_t spy,uint8_t  epx, uint8_t  epy,BwImageT
 	}
 }
 
+__QSPI_CODE
 void drawSquare(float spx, float spy,float epx, float epy,BwImageType* img)
 {
 	uint32_t dx,dy;
@@ -426,11 +578,12 @@ void drawSquare(float spx, float spy,float epx, float epy,BwImageType* img)
 	}
 }
 
+__QSPI_CODE
 void drawSquareInt(uint8_t spx, uint8_t spy,uint8_t  epx, uint8_t  epy,BwImageType* img)
 {
-	uint32_t dx,dy;
-	dx=(uint32_t)(epx-spx);
-	dy=(uint32_t)(epy-spy);
+	int32_t dx,dy;
+	dx=(int32_t)(epx-spx);
+	dy=(int32_t)(epy-spy);
 
 	for (int32_t cx = 0;cx<dx;cx++)
 	{
@@ -441,6 +594,7 @@ void drawSquareInt(uint8_t spx, uint8_t spy,uint8_t  epx, uint8_t  epy,BwImageTy
 	}
 }
 
+__QSPI_CODE
 uint8_t drawChar(uint8_t px, uint8_t py, char c,BwImageType* img,const void* font)
 {
 	if (font==(void*)0)
@@ -453,6 +607,7 @@ uint8_t drawChar(uint8_t px, uint8_t py, char c,BwImageType* img,const void* fon
 	}
 }
 
+__QSPI_CODE
 uint8_t drawCharGFXFont(uint8_t px, uint8_t py, char c,BwImageType* img,const GFXfont* font)
 {
 	GFXglyph* glyph;
@@ -491,6 +646,7 @@ uint8_t drawCharGFXFont(uint8_t px, uint8_t py, char c,BwImageType* img,const GF
 	return glyph->xAdvance;
 }
 
+__QSPI_CODE
 uint8_t drawCharOLedFont(uint8_t px, uint8_t py,char c, BwImageType* img)
 {   
 	uint8_t bitarray; 
@@ -516,6 +672,7 @@ uint8_t drawCharOLedFont(uint8_t px, uint8_t py,char c, BwImageType* img)
 	return 6;
 }
 
+__QSPI_CODE
 void drawText(uint8_t px, uint8_t py,const char * txt,BwImageType* img,const void* font)
 {
 	uint8_t ppx,ppy;
@@ -554,7 +711,8 @@ void drawText(uint8_t px, uint8_t py,const char * txt,BwImageType* img,const voi
 	}
 }
 
-void drawImage(uint8_t px, uint8_t py,const BwImageType * img, BwImageType* imgBuffer)
+__QSPI_CODE
+void drawImage(uint8_t px, uint8_t py,const BwImageTypeConst * img, BwImageType* imgBuffer)
 {
 	uint8_t pixel;
 	uint8_t cxOut, cyOut;
@@ -566,7 +724,7 @@ void drawImage(uint8_t px, uint8_t py,const BwImageType * img, BwImageType* imgB
 			cyOut =cy + py;
 			if (cxOut  < imgBuffer->sx && cyOut < imgBuffer->sy)
 			{
-				pixel= getPixel(cx,cy,img);
+				pixel= getPixel(cx,cy,(BwImageType*)img);
 				if (pixel)
 				{
 					setPixel(cxOut,cyOut,imgBuffer);
@@ -580,6 +738,20 @@ void drawImage(uint8_t px, uint8_t py,const BwImageType * img, BwImageType* imgB
 	}
 }
 
+__QSPI_CODE
+void togglePixel(int32_t px,int32_t py,BwImageType*img)
+{
+	if (getPixel(px,py,img))
+	{
+		clearPixel(px,py,img);
+	}
+	else
+	{
+		setPixel(px,py,img);
+	}
+}
+
+__QSPI_CODE
 uint8_t getPixel(int32_t px,int32_t py,const BwImageType*img)
 {
 if (img->type == BWIMAGE_BW_IMAGE_STRUCT_VERTICAL_BYTES)
@@ -596,39 +768,53 @@ else
 }
 }
 
+__QSPI_CODE
 void setPixel(int32_t px,int32_t py,BwImageType*img)
 {
 if (img->type == BWIMAGE_BW_IMAGE_STRUCT_VERTICAL_BYTES)
 {
 	int32_t bitindex = py & 0x7;
 	int32_t pageIdx =  (py >> 3)*(img->sx) + px;
-	*(img->data + pageIdx) |= (1 << (bitindex));
+	if (pageIdx < img->byteSize)
+	{
+		*(img->data + pageIdx) |= (1 << (bitindex));
+	}
 }
 else
 {
 	int32_t bitindex = px & 0x7;
 	int32_t pageIdx =  (px >> 3)*(img->sy) + py;
-	*(img->data + pageIdx) |= (1 << (bitindex));
+	if (pageIdx < img->byteSize)
+	{
+		*(img->data + pageIdx) |= (1 << (bitindex));
+	}
 }
 }
 
+__QSPI_CODE
 void clearPixel(int32_t px,int32_t py,BwImageType*img)
 {
 if (img->type == BWIMAGE_BW_IMAGE_STRUCT_VERTICAL_BYTES)
 {
 	int32_t bitindex = py & 0x7;
 	int32_t pageIdx =  (py >> 3)*(img->sx) + px;
-	*(img->data + pageIdx) &= ~(1 << (bitindex));
+	if (pageIdx < img->byteSize)
+	{
+		*(img->data + pageIdx) &= ~(1 << (bitindex));
+	}
 }
 else
 {
 	int32_t bitindex = px & 0x7;
 	int32_t pageIdx =  (px >> 3)*(img->sy) + py;
-	*(img->data + pageIdx) &= ~(1 << (bitindex));
+	if (pageIdx < img->byteSize)
+	{
+		*(img->data + pageIdx) &= ~(1 << (bitindex));
+	}
 }
 }
 
-
+__QSPI_CODE
 void clearImage(BwImageType*img)
 {
 	for(uint16_t c=0;c<((img->sx*img->sy) >> 5);c++) // /8 /4, since one byte extends over 8 pixels,

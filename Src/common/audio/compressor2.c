@@ -1,58 +1,55 @@
 #include "stdint.h"
 #include "audio/compressor.h"
-#include "romfunc.h"
+#include "stdio.h"
 #include "fastExpLog.h"
-#include "audio/firstOrderIirFilter.h"
+#include "ln.h"
+#include "memoryRegions.h"
 
-int16_t applyGain2(int16_t sample,int16_t avgVolume,CompressorDataType*comp)
+__ITCM_CODE
+float applyGain2(float sample,float avgVolume,CompressorDataType*comp)
 {
-    int32_t gainFactor;
-    int16_t sampleOut;
-    int32_t sampleInterm=0;
-    int16_t logAvg, expAvg;
+    float logAvg, expAvg;
+    float sampleInterm=0.0f;
+    float gainFactor;
 
-    logAvg = avgVolume;//fastlog(avgVolume);
-    sampleInterm=sample;
-    if (logAvg < comp->gainFunction.threshhold) // below threshhold, amplification 1
+    logAvg=avgVolume;
+    if (logAvg < comp->gainFunction.threshhold)
     {
-        sampleInterm=sample;
+        sampleInterm =sample;
     }
-    else if (comp->gainFunction.gainReduction > 4)
+    else if (comp->gainFunction.gainReduction > 16.0f)
     {
-        expAvg = fastexp(avgVolume);
-        gainFactor = fastexp(comp->gainFunction.threshhold)*32767;
-        if (expAvg!= 0)
+        expAvg = toLin(avgVolume);
+        gainFactor = toLin(comp->gainFunction.threshhold);
+        if (expAvg > 0.000001f)
         {
-            gainFactor /=expAvg;
-            sampleInterm = (sample*gainFactor) >> 15;  // sampleInterm/avgVolume;
+            gainFactor /= expAvg;
+            sampleInterm = sample*gainFactor;
         }
     }
     else
     {
-        expAvg = fastexp(avgVolume);
-        gainFactor =  fastexp(comp->gainFunction.threshhold + ((logAvg-comp->gainFunction.threshhold) >> (comp->gainFunction.gainReduction)))*32767;
-        if (expAvg!= 0)
+        expAvg = toLin(avgVolume);
+        gainFactor = toLin(comp->gainFunction.threshhold + (logAvg-comp->gainFunction.threshhold)/comp->gainFunction.gainReduction);
+        if (avgVolume > 0.000001f)
         {
             gainFactor /=expAvg;
-            sampleInterm = (sample*gainFactor) >> 15;
+            sampleInterm = sample*gainFactor;
         }
     }
-    sampleOut=(int16_t)sampleInterm;
-    return sampleOut;
+    return sampleInterm;
 }
 
-
-
-
-int16_t compressor2ProcessSample(int16_t sampleIn,CompressorDataType*data)
+__ITCM_CODE
+float compressor2ProcessSample(float sampleIn,CompressorDataType*data)
 {
-    int16_t absSample;
-    int16_t sampleOut;
-    int32_t intermAvg;
+    float absSample;
+    float sampleOut;
+    float intermAvg;
 
     sampleOut = applyGain2(sampleIn,data->currentAvg,data);
     
-    if(sampleOut < 0)
+    if(sampleOut < 0.0f)
     {
         absSample = -sampleOut;
     }
@@ -60,16 +57,8 @@ int16_t compressor2ProcessSample(int16_t sampleIn,CompressorDataType*data)
     {
         absSample = sampleOut;
     }
-    /*if(sampleIn < 0)
-    {
-        absSample = -sampleIn;
-    }
-    else
-    {
-        absSample = sampleIn;
-    }*/
-    absSample = fastlog(absSample);
+    absSample = toDb(absSample);
     intermAvg = firstOrderIirDualCoeffLPProcessSample(absSample,&data->avgLowpass);
-    data->currentAvg = (int16_t)intermAvg; 
+    data->currentAvg = intermAvg; 
     return sampleOut;
 }

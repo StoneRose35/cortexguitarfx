@@ -1,27 +1,18 @@
 #include "stdint.h"
 #include "audio/compressor.h"
-#include "romfunc.h"
+#include "stdio.h"
 #include "fastExpLog.h"
-#include "audio/firstOrderIirFilter.h"
+#include "memoryRegions.h"
 
-
-
-int16_t compressor3ProcessSample(int16_t sampleIn,CompressorDataType*data)
+__ITCM_CODE
+float compressor3ProcessSample(float sampleIn,CompressorDataType*data)
 {
-    int16_t absSample;
-    int16_t sampleOut;
+    float absSample;
+    float sampleOut;
     int32_t intermAvg;
 
     sampleOut = applyGain(sampleIn,data->currentAvg,data);
-    /*
-    if(sampleOut < 0)
-    {
-        absSample = -sampleOut;
-    }
-    else
-    {
-        absSample = sampleOut;
-    }*/
+
     if(sampleIn < 0)
     {
         absSample = -sampleIn;
@@ -31,7 +22,6 @@ int16_t compressor3ProcessSample(int16_t sampleIn,CompressorDataType*data)
         absSample = sampleIn;
     }
     intermAvg = firstOrderIirDualCoeffLPProcessSample(absSample,&data->avgLowpass);
-    data->currentAvg = (int16_t)intermAvg; 
+    data->currentAvg = intermAvg; 
     return sampleOut;
 }
-

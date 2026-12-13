@@ -1,9 +1,7 @@
 #ifndef _SYSTICK_
 #define _SYSTICK_
 
-#include "systemChoice.h"
 #include <stdint.h>
-#ifdef HARDWARE
 
 /**
  * @brief returns the number of ticks passed since the systick-time was been switched on
@@ -16,7 +14,5 @@ uint32_t getTickValue();
 void initSystickTimer();
 void stopSystickTimer();
 void waitSysticks(uint32_t);
-
-#endif
 
 #endif

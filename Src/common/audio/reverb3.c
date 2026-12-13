@@ -1,17 +1,20 @@
 #include "audio/reverb3.h"
 #include "audio/reverbUtils.h"
 #include "audio/audiotools.h"
+#include "memoryRegions.h"
 
 #define DIFFUSOR_SIZE 2048
+__DTCM_DATA
 const int16_t diffuserTimes[4][4]={
     {53, 701, 1361, 1993},
     {97, 487, 1327, 1973},
     {29, 367, 1493, 1987},
     {73, 293, 1597, 2011}
 };
-void initReverb3(Reverb3Type*data)
+
+__QSPI_CODE
+void initReverb3(Reverb3Type*data,float*delayMemoryPtr)
 {
-    int16_t * delayMemoryPtr = getDelayMemoryPointer();
     uint32_t cnt=0;
     for(uint8_t c=0;c<4;c++)
     {
@@ -24,48 +27,49 @@ void initReverb3(Reverb3Type*data)
         data->diffusers[c].diffusorSize=DIFFUSOR_SIZE;
     }
     data->delayLength = 3911;
+    data->delay.delayLinePtr = 0;
     data->delay.delayBufferLength = 0x1000;
     data->delay.delayInSamples = data->delayLength;
     data->delay.delayLine = delayMemoryPtr + cnt*DIFFUSOR_SIZE;
     data->delay.feebackData = 0;
-    data->delay.feedback = 1 << 14;
+    data->delay.feedback = 0.5f;
     data->delay.feedbackFunction = 0;
-    data->delay.mix = ((1 << 15) - 1);
+    data->delay.mix = 1.0f;
+    data->delay.gainIn=1.0f;
+    data->delay.frozen = 0;
     data->delayModulationDepth = 128;
     data->delayModulationTime = 2048;
     data->modulation=0;
     data->modulatorState=0;
     data->sampleCounter =0;
-    for (uint32_t c=0;c<((cnt + 0xFFF)>>1);c++)
+    for (uint32_t c=0;c<(cnt)*DIFFUSOR_SIZE+4096;c++)
     {
-        *(((uint32_t*)delayMemoryPtr)+c)=0;
+        *(delayMemoryPtr+c)=0.0f;
     }
 }
 
-
-int16_t reverb3processSample(int16_t sampleIn,Reverb3Type*data)
+__ITCM_CODE
+float reverb3processSample(float sampleIn,Reverb3Type*data)
 {
-    int32_t sampleOut=0,diffusorTaps[3];
-    int32_t diffuserChannels[4];
-    volatile uint32_t * audioState =  getAudioStatePtr();
+    float sampleOut=0,diffusorTaps[3];
+    float diffuserChannels[4];
     diffuserChannels[0]=sampleIn;
     diffuserChannels[1]=sampleIn;
     diffuserChannels[2]=sampleIn;
     diffuserChannels[3]=sampleIn;
-    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[0],audioState);
+    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[0]);
     diffusorTaps[0] = diffuserChannels[0];
-    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[1],audioState);
+    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[1]);
     diffusorTaps[1] = diffuserChannels[3];
-    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[2],audioState);
+    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[2]);
     diffusorTaps[2] = diffuserChannels[1];
-    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[3],audioState);
+    hadamardDiffuserProcessArray(diffuserChannels,&data->diffusers[3]);
     sampleOut = diffuserChannels[2];
-    sampleOut = clip(
-        delayLineProcessSample(clip(sampleOut,audioState),&data->delay) + 
+    sampleOut = 
+        delayLineProcessSample(sampleOut,&data->delay) + 
         diffusorTaps[0] + 
         diffusorTaps[1] + 
-        diffusorTaps[2]
-    ,audioState);
+        diffusorTaps[2];
     data->sampleCounter++;
     if((data->sampleCounter & (data->delayModulationTime -1)) == 0)
     {

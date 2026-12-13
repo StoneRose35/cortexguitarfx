@@ -1,34 +1,48 @@
 #ifndef _DELAY_H_
 #define _DELAY_H_
 #include <stdint.h>
-#define DELAY_LINE_LENGTH 65536
+#include "preprocessorHelpers.h"
+#include "memoryRegions.h"
+#define MAX_DELAY_SINGLEBUFFER 65536
 
-typedef int16_t(*feedbackProcessor)(int16_t,void*);
+
+
+#if IS_NOT_POWER_OF_2(MAX_DELAY_SINGLEBUFFER)
+#error maximum delay of a single buffer must be a power of two
+#endif
+#include "audiotools.h"
 
 typedef struct 
 {
-    int16_t * delayLine; 
+    float * delayLine; 
     uint32_t delayLinePtr;
     int32_t delayInSamples;
-    int16_t feedback; 
+    float feedback; 
     uint32_t delayBufferLength;
-    int16_t mix;
-    feedbackProcessor feedbackFunction;
+    float mix;
+    float gainIn;
+    AudioProcessorFunc feedbackFunction;
     void * feebackData;
-} DelayDataType;
- 
-void initDelay(DelayDataType*data,int16_t * memoryPointer,uint32_t bufferLength);
+    uint8_t frozen;
 
-int16_t delayLineProcessSample(int16_t sampleIn,DelayDataType*data);
+} DelayDataType;
+ __QSPI_CODE
+void initDelay(DelayDataType*data,float * memoryPointer,uint32_t bufferLength);
+
+__ITCM_CODE
+float delayLineProcessSample(float sampleIn,DelayDataType*data);
 
 // simply returnes the sample delayed 
-int16_t getDelayedSample(DelayDataType*data);
+__ITCM_CODE
+float getDelayedSample(DelayDataType*data);
 
 // adds a sample to the delay line
-void addSampleToDelayline(int16_t sampleIn,DelayDataType*data);
+__ITCM_CODE
+void addSampleToDelayline(float sampleIn,DelayDataType*data);
 
-int16_t * getDelayMemoryPointer();
+__ITCM_CODE
+float delayLineWetProcessSample(float sampleIn,DelayDataType*data);
 
-__attribute__ ((section (".ramfunc"))) void clearDelayLine();
+
 
 #endif

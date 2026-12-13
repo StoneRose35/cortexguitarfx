@@ -4,37 +4,56 @@ import numpy as np
 if __name__ == "__main__":
     with  open("logtable.c", "wt") as f:
         descstr= """#include "stdint.h"
-// logarithm table covering the range of 1/32768 up to 32767/32768 typicall expressed as fixed point 2byte (q15) integers as 32768 + 7256.64*log10(x) 
-// thus mapping to the full q15 range
 
-
-const int16_t logtable[]= {
+__attribute__ ((section (".qspi_data")))
+const float logtable[]= {
 
 """
+        linvalues = """
+__attribute__ ((section (".qspi_data")))
+const float linvalues[] = {
+"""
         epilogue="""
-int16_t fastlog(int16_t idx)
+__attribute__ ((section (".qspi_code")))
+float fastlog(float x)
 {
-    return *(logtable + idx);
+    uint32_t c=0;
+    if (x < linvalues[0])
+    {
+        return logtable[0];
+    }
+    if (x > linvalues[255])
+    {
+        return logtable[255];
+    }
+    while(linvalues[c] < x)
+    {
+        c++;
+    }
+    return (logtable[c] - logtable[c-1])/(linvalues[c] - linvalues[c-1])*(x-linvalues[c-1]);
 }
 
 """
-        qfact =  np.floor(-32767/np.log10(1./32768.)*1000000.)/1000000.
         f.write(descstr)
-        vals = range(0,32768,1)
+        vals = np.arange(0.000001,10.0,(10.0001 - 0.000001)/256.0)
+        cnt=0
         for v in vals:
-            if v == 0:
-                logv = 0
-            else:
-                logv = int(32768 + qfact*np.log10(v/32768))
+
+            logv = 20.0*np.log10(v)
             
-            f.write("0x{:02X}, ".format(logv))
+            f.write("{:.9f}f, ".format(logv))
             #print("0x{:02X}, ".format(logv),end="")
-            if v%16== 0:
+            cnt+= 1
+            if cnt%16==0:
                 f.write("\r\n")
-                #print("")
-            if v%1024== 0:
+        f.write("\r\n};\r\n")
+        f.write(linvalues)
+        cnt=0
+        for v in vals:
+            f.write("{:.9f}f, ".format(v))
+            cnt+= 1
+            if cnt%16==0:
                 f.write("\r\n")
-                #print("")
         f.write("\r\n};\r\n")
         f.write(epilogue)
         f.close()

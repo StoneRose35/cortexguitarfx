@@ -35,6 +35,9 @@
 #define SETUP_PACKET_DESCR_TYPE_INTERFACE_POWER 8
 #define SETUP_PACKET_DESCR_TYPE_OTG 9
 
+#define REQUEST_TYPE_RECIPIENT_DEVICE 0
+#define REQUEST_TYPE_RECIPIENT_INTERFACE 1
+#define REQUEST_TYPE_RECIPIENT_ENDPOINT 2
 
 #define ENDPOINT_DIR_POS 7
 #define ENDPOINT_DIR_OUT 0 
@@ -64,9 +67,16 @@
 #define INTERFACE_DESCRIPTOR_LENGTH 9
 #define ENDPOINT_DESCRIPTOR_LENGTH 7
 
+#define BM_ATTRIBUTES_SELF_POWERED 0xC0
+#define BM_ATTRIBUTES_BUS_POWERED 0x80
+
+#define USB_Configured_Pos 0
+#define USB_TransferInProgress_Pos 1 // bits 1:3 indicate in for which endpoints a transfer is in progress
+#define USB_Endpoint_Pos 4
+
 typedef volatile struct __attribute__((__packed__))
 {
-    uint8_t mbRequestType;
+    uint8_t bmRequestType;
     uint8_t bRequest;
     uint16_t wValue;
     uint16_t wIndex;
@@ -147,18 +157,18 @@ typedef UsbEndpointDescriptorType* UsbEndpointDescriptor;
 
 typedef struct  __attribute__((__packed__))
 {
-    uint8_t bLength;
-    uint8_t bDescriptorType;
-    char * bString;
+    const uint8_t bLength;
+    const uint8_t bDescriptorType;
+    const char * bString;
 } UsbStringDescriptorType;
 
 typedef UsbStringDescriptorType* UsbStringDescriptor;
 
 typedef struct __attribute__((__packed__))
 {
-    uint8_t bLength;
-    uint8_t bDescriptorType;
-    uint16_t wLangId;
+    const uint8_t bLength;
+    const uint8_t bDescriptorType;
+    const uint16_t wLangId;
 } UsbString0DescriptorType;
 
 typedef UsbString0DescriptorType* UsbString0Descriptor;
@@ -172,16 +182,6 @@ typedef struct
     uint32_t idx;
 } UsbMultipacketTransfer;
 
-/**
- * @brief send the next packet of a transfer spanning multiple packets over the given endpoint. 
- * 
- * @param ep the endpoint to send the data over
- * @param th the object containing the data for the multipacket transfer
- */
-void send_next_packet(UsbEndpointConfigurationType* ep,UsbMultipacketTransfer* th,uint8_t zeroTerminate);
-
-
-void receive_next_packet(UsbEndpointConfigurationType* ep,UsbMultipacketTransfer* th,uint8_t zeroTerminate);
 
 /**
  * @brief initializes the usb device. Specifically configures endpoint0 to be ready to handle the default setup requests
@@ -189,29 +189,21 @@ void receive_next_packet(UsbEndpointConfigurationType* ep,UsbMultipacketTransfer
  */
 void initUSB();
 
-/**
- * @brief to be implemented in the specific device driverm, should setup the endpoints according to the 
- * specific device type , e.g. and HID device contains typically a single in endpoints besides ep0In and ep0Out
- * 
- */
-void initUsbDeviceDriver(UsbEndpointConfigurationType **,UsbEndpointConfigurationType **,void(**)(void));
 
-/**
- * @brief handles setup packets from device to host which are driver-specific
- * 
- * @param pck 
- * @param ep 
- * @return uint8_t 1 if handled 0 otherwise
- */
-uint8_t handleSetupRequestIn(UsbSetupPacket pck,UsbEndpointConfigurationType * ep);
+uint16_t serializeStringDescriptor(uint8_t * dataPtr, UsbStringDescriptor descr);
+void ProcessUsbSetupPackage(const UsbSetupPacketType *packet); 
 
-/**
- * @brief handles setup packets from the host to the device
- * 
- * @param pck 
- * @param ep 
- * @return uint8_t 
- */
-uint8_t handleSetupRequestOut(UsbSetupPacket pck,UsbEndpointConfigurationType * ep);
 
+void setVendorSpecificSetupHandler(void(*handler)(const UsbSetupPacketType* packet) );
+void setUsbConfigurationDescriptor(const uint8_t * confDescr,const uint16_t size);
+void setUsbDeviceDescriptor(const uint8_t * deviceDescr,const uint16_t size);
+void setUsbStringDescriptors(UsbStringDescriptor stringDescrs);
+void addConfigurationHandler(uint8_t(*confHandler)(uint16_t));
+void setClassSpecificSetupHandler(uint8_t(*handler)(const UsbSetupPacketType*),uint8_t interfaceNr);
+void setSetInterfaceHandler(uint8_t(*handler)(uint16_t),uint8_t);
+void setBOSDescriptor(const uint8_t * descr,uint16_t descrSize);
+void setDeviceQualifierDescriptor(const uint8_t * descr,uint16_t descrSize);
+
+uint8_t UsbTransferDone(uint8_t epNr);
+void usbSendData(uint8_t epNr,const uint8_t * data,uint16_t dlen,uint8_t blocking);
 #endif

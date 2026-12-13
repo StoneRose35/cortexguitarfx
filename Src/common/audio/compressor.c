@@ -1,64 +1,64 @@
 #include "stdint.h"
 #include "audio/compressor.h"
-#include "romfunc.h"
+#include "stdio.h"
 #include "fastExpLog.h"
-#include "audio/firstOrderIirFilter.h"
+#include "ln.h"
+#include "memoryRegions.h"
 
-int16_t applyGain(int16_t sample,int16_t avgVolume,CompressorDataType*comp)
+__ITCM_CODE
+float applyGain(float sample,float avgVolume,CompressorDataType*comp)
 {
-    int32_t gainFactor;
-    int16_t sampleOut;
-    int32_t sampleInterm=0;
-    int16_t logAvg;
+    float logAvg;
+    float sampleInterm=0.0f;
+    float gainFactor;
 
-    logAvg = fastlog(avgVolume);
-    if (logAvg < comp->gainFunction.threshhold) // below threshhold, amplification 1
+    logAvg=toDb(avgVolume);
+    if (logAvg < comp->gainFunction.threshhold)
     {
-        sampleInterm=sample;
+        sampleInterm =sample;
     }
-    else if (comp->gainFunction.gainReduction > 4)
+    else if (comp->gainFunction.gainReduction > 16.0f)
     {
-        gainFactor = fastexp(comp->gainFunction.threshhold)*32767;
-        if (avgVolume != 0)
+        gainFactor = toLin(comp->gainFunction.threshhold);
+        if (avgVolume > 0.000001f)
         {
-            gainFactor /=avgVolume;
-            sampleInterm = (sample*gainFactor) >> 15;  // sampleInterm/avgVolume;
+            gainFactor /= avgVolume;
+            sampleInterm = sample*gainFactor;
         }
     }
     else
     {
-        gainFactor =  fastexp(comp->gainFunction.threshhold + ((logAvg-comp->gainFunction.threshhold) >> (comp->gainFunction.gainReduction)))*32767;
-        if (avgVolume != 0)
+        gainFactor = toLin(comp->gainFunction.threshhold + (logAvg-comp->gainFunction.threshhold)/comp->gainFunction.gainReduction);
+        if (avgVolume > 0.000001f)
         {
             gainFactor /=avgVolume;
-            sampleInterm = (sample*gainFactor) >> 15;
+            sampleInterm = sample*gainFactor;
         }
     }
-    sampleOut=(int16_t)sampleInterm;
-    return sampleOut;
+    return sampleInterm;
 }
 
-int16_t getMaxGain(CompressorDataType*comp)
+__ITCM_CODE
+float getMaxGain(CompressorDataType*comp)
 {
-    if (comp->gainFunction.gainReduction > 4)
+    if (comp->gainFunction.gainReduction > 16.0f)
     {
-        return fastexp(comp->gainFunction.threshhold);
+        return toLin(comp->gainFunction.threshhold);
     }
     else
     {
-        return fastexp(comp->gainFunction.threshhold + ((0x7FFF-comp->gainFunction.threshhold) >> (comp->gainFunction.gainReduction)));
+        return toLin(comp->gainFunction.threshhold + ((-comp->gainFunction.threshhold)/(comp->gainFunction.gainReduction)));
     }
 }
 
-int16_t compressorProcessSample(int16_t sampleIn,CompressorDataType*data)
+__ITCM_CODE
+float compressorProcessSample(float sampleIn,CompressorDataType*data)
 {
-    int16_t absSample;
-    int16_t sampleOut;
-    int32_t intermAvg;
+    float absSample;
+    float sampleOut;
 
     sampleOut = applyGain(sampleIn,data->currentAvg,data);
-    
-    if(sampleOut < 0)
+    if(sampleOut < 0.0f)
     {
         absSample = -sampleOut;
     }
@@ -66,21 +66,17 @@ int16_t compressorProcessSample(int16_t sampleIn,CompressorDataType*data)
     {
         absSample = sampleOut;
     }
-    /*if(sampleIn < 0)
+    data->currentAvg = firstOrderIirDualCoeffLPProcessSample(absSample,&data->avgLowpass);
+    if (data->currentAvg < 0.000001f)
     {
-        absSample = -sampleIn;
+        data->currentAvg = 0.000001f;
     }
-    else
-    {
-        absSample = sampleIn;
-    }*/
-    intermAvg = firstOrderIirDualCoeffLPProcessSample(absSample,&data->avgLowpass);
-    data->currentAvg = (int16_t)intermAvg; 
     return sampleOut;
 }
 
+__QSPI_CODE
 void compressorReset(CompressorDataType*data)
 {
     firstOrderIirDualCoeffLPReset(&data->avgLowpass);
-    data->currentAvg = 0;
+    data->currentAvg = 0.0f;
 }
