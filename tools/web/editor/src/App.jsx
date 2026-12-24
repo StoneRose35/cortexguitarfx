@@ -3,6 +3,7 @@ import EffectView from './EffectPrograms';
 import ParametersDisplay from './ParametersDisplay';
 import Routing from './Routing';
 import SaveDialog from './SaveDialog';
+import { downloadSelectedModel, goToTone3000 } from './t3k';
 import { useState } from 'react';
 import {
     USB_CMD_GET_ABOUT,
@@ -57,6 +58,8 @@ let newParameterValue = null;
 //let currentPresetBfr=0;
 //let readCommandState = 0; // 0: read header, 1: read command
 //let readCommandRemainingSize = 0; // size of the command to read, excluding header
+
+
 
 async function writeIfPossible(cmd) {
     if (ppfxDevice !== null) {
@@ -365,8 +368,10 @@ function App() {
     const [currentFxProgramIdx, setCurrentFxProgramIdx] = useState(0);
     const [presetSelected,setPresetSelected] = useState(true);
     const [showSaveDialog,setShowSaveDialog] = useState(false);
-    const [deviceConnected,setDeviceConnected] = useState(false);
-
+    const [deviceConnected,setDeviceConnected] = useState(true);
+    const [namEditor, setNamEditor] = useState(false);
+    const [namProfiles,setNamProfiles] = useState("");
+    const [selectedNamProfile,setSelectedNamProfile] = useState("");
     function convertIndexedLEDColor(clrIndex)
     {
         if (clrIndex == 2)
@@ -857,7 +862,7 @@ function App() {
     function showApplicationContent() {
         return (
             <>
-                            <div className="editor-toppanel">
+                <div className="editor-toppanel">
                     <div className="editor-vertical leftmost" style={{flexGrow: "1"}}>
                         <VolumeSlider onChange={(v) => handleMasterVolumeChange(v)}></VolumeSlider>
                         <div className="editor-vertical-label">Master Volume</div>
@@ -878,7 +883,6 @@ function App() {
                         </label>
                         <div className="editor-toggle-label">Mic</div>
                     </div>
-                    
                 </div>
                 <div className="editor-panel">
                     <div className="editor-vertical leftmost">
@@ -917,9 +921,24 @@ function App() {
                         <div id="currentBank" className="editor-textfield">{currentBank}</div>
                         <div className="editor-vertical-label">Bank</div>
                     </div>
-                    <button className="editor-button editable" 
-                        style={{width: "90%", padding: "10px", margin: "14px"}}
-                        onClick={savePresetHandler}>Save</button>
+                    <div style={{width: "100%"}}>
+                        <div className='editor-panel'>
+                            <button className="editor-button editable" 
+                                style={{width: "90%", padding: "10px", margin: "14px"}}
+                                onClick={savePresetHandler}>Save</button>
+                            <button className="editor-button editable" 
+                                style={{width: "90%", padding: "10px", margin: "14px"}}
+                                onClick={goToTone3000}>Change NAM Profile</button>
+                        </div>
+                        {namEditor ? <div className='editor-panel'>
+                            <select style={{padding: "10px", marginLeft: "14px", width: "100%"}} onChange={(ev) => setSelectedNamProfile(ev.target.value)}>
+                                {namProfiles}
+                            </select>
+                            <button className='editor-button editable' style={{marginRight: '14px'}} onClick={() => downloadSelectedModel(selectedNamProfile)}>Load Sel. Profile</button>
+                        </div>
+                        : null}
+
+                    </div>
                     <span className="editor-filler"></span>
                 </div>
                 <div className="editor-panel" style={{maxHeight: "104px"}}>
@@ -1002,6 +1021,16 @@ function App() {
             </>
         );
     }
+
+    window.addEventListener('storage', () => {
+        console.log("registered local store change");
+        const models = JSON.parse(localStorage.getItem("t3k_models"));
+        setNamProfiles(models.map(m => {
+            return (<option value={m.url} key={m.url}>{m.name}</option>);
+        }));
+        setSelectedNamProfile(models[0].url);
+        setNamEditor(true);
+    });
 
     return (
         <>
